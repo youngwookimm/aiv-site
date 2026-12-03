@@ -68,12 +68,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(socketserver.ThreadingTCPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        """The browser often cancels image/video downloads; that is not an error worth printing."""
+        if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            return
+        super().handle_error(request, client_address)
+
+
 def main():
     rebuild()
     threading.Thread(target=watch, daemon=True).start()
     handler = functools.partial(Handler, directory=str(ROOT / "public"))
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
-    with socketserver.ThreadingTCPServer(("127.0.0.1", PORT), handler) as server:
+    with Server(("127.0.0.1", PORT), handler) as server:
         print(f"[미리보기] 사이트: http://localhost:{PORT}/", flush=True)
         print(f"[미리보기] 관리자: http://localhost:{PORT}/admin/index.html", flush=True)
         server.serve_forever()
