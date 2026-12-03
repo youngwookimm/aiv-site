@@ -1,0 +1,1795 @@
+{
+ "posts": {
+  "CpuvUtBjEMZ": {
+   "url": "https://www.instagram.com/p/CpuvUtBjEMZ/",
+   "posted": "2023-03-13",
+   "caption": "",
+   "folder": "2023-03-13_CpuvUtBjEMZ",
+   "photos": []
+  },
+  "CpulxzBr5e_": {
+   "url": "https://www.instagram.com/p/CpulxzBr5e_/",
+   "posted": "2023-03-14",
+   "caption": "안녕하세요\n\n세종대 자율주행 동아리 에이브(AIV) 에서\n동아리 개설을 위한 신입 부원을 모집합니다!! (~3/17 금)\n(지원 구글 폼 :\n\n저희 동아리는 무인이동체공학과 김성한 교수님의 지도를 받아\n\n국토교통부, 한국교통안전공단 주관\n[2023 국제 대학생 창작 자동차 경진대회]\n자율주행차 부문 참가를 목표로 하고 있습니다.\n(대상: 국토교통부 장관상, http://carsa.kr)\n\n대회는 10월 초로 예정되어 있으며 대회 영상은 아래와 같습니다.\n(https://www.youtube.com/watch?v=LO_faMlyhT4)\n\n관련 직무는\nPerception (LiDAR Mapper, Cam Video Stream Control, Lane Detector, Sign Detector)\nPlanning (Motion & Particular Condition Planner)\nControl (Car Speed/Steering Control)\nCommunication (Communication with Platform)\n등으로 나눠지며\n\n다양한 분야가 융합된 자율주행에 도전 하면서,\n학부생 수준에서 경험하기 쉽지 않은\n값진 경험을 할 수 있는 좋은 기회가 될 것이라 자신합니다!\n\n첫 참가인 만큼 많은 시간과 노력이 필요할 것으로 예상됩니다.\n열정을 가지고 함께 노력하며 발전해 나아갈 분을 찾습니다!\n\n아직 경험이 부족하다고 느끼는 저학년 학우들도\n후년 대회에서 좋은 성적을 내기 위해\n꼭 필요한 인재이니 주저 없이 지원해 주시길 바랍니다",
+   "folder": "2023-03-14_CpulxzBr5e_",
+   "photos": [
+    {
+     "src": "assets/media/posts/CpulxzBr5e_/01",
+     "w": 1080,
+     "h": 578
+    },
+    {
+     "src": "assets/media/posts/CpulxzBr5e_/02",
+     "w": 1440,
+     "h": 775
+    },
+    {
+     "src": "assets/media/posts/CpulxzBr5e_/03",
+     "w": 1440,
+     "h": 775
+    }
+   ]
+  },
+  "C1M7bP8hDbO": {
+   "url": "https://www.instagram.com/p/C1M7bP8hDbO/",
+   "posted": "2023-12-24",
+   "caption": "안녕하세요\n자율주행 기술개발 동아리 에이브(AIV)에서 2기 신입 부원을 모집합니다!!\n\nAIV(Autonomous intelligent Vehicles)는 하드웨어/소프트웨어 환경에서 자율주행의 전반적인 기술 구현을 목표로 합니다.\n\n또한 AI 로봇학과 김성한 교수님의 지도를 받아\n\n국토교통부, 한국교통안전공단 주관 [2024 국제 대학생 창작 자동차 경진대회]\n[무인 모빌리티 부문] 참가를 준비 중에 있습니다. (대상 : 국토교통부 장관상, 대회는 10월 말 ~ 11월 초로 예정)\n\n<모집 안내 사항>\n- 모집 기간 : 23.12.24(일) ~ 24.01.01(월)\n- 모집 인원 : 25명 내외\n- 모집 대상 : 24년도 1, 2학기 재학생 + 방학 중 교내 등교가 가능하신 분(필수)\n- 모집 방법 :\n1차 : 구글 폼 지원 (프로필에 구글 폼 링크 있습니다.)\n2차 : 비대면 인터뷰 (추후 공지 예정)\n\n최종 선발 후 일정은 다음과 같습니다. (구체적인 사항은 OT를 통해 공지 예정)\n- 구글 폼 작성내용을 기반으로 팀을 구성, 겨울방학 동안 시뮬레이션 과제 진행(필수)\n- 개강 후에는 자유롭게 스터디, 공모전과 같은 대내외 활동 준비\n\n프로젝트 개발 환경은\n\nUbuntu 20.04, ROS1 Noetic, MATLAB/Simulink, Python, C/C++, (Carla Simulator) 이지만,\n대부분의 개발은 MATLAB/Simulink에서 이루어집니다. (추후 C/C++ code generation)\n\n관련 직무는 크게\n\n1. Perception (LiDAR & Camera calibration, Sensor preprocessing(LiDAR/Camera), Object detection(CNN))\n2. Planning (Localization(GPS/AHRS), Sensor fusion(EKF), Particular condition planning, Local path planning, Mission Algorithm)\n3. Control (Car speed/steering control, Path following, Longitudinal & Lateral control, Integral control)\n\n등으로 나눠지며 최종 선발 후, 다시 구체적인 역할 분담을 진행할 예정입니다.\n\n<AIV 활동 경력>\n- 소프트웨어 시뮬레이션/하드웨어 자율주행 시스템 개발 환경 구축 (2023)\n- 창의학기제 6학점 '무인 이동체를 활용한 자율주행 시스템 개발 및 검증' (2023)\n- 'SILS 환경에서의 ADAS 개발 및 CARLA 시뮬레이션 검증' (2023)\n\n<수상 내역>\n- 2023 공과대학 학술제 1등 (2023)\n'미래형 캠퍼스를 위한 자율주행 캠퍼스 투어 로봇'\n\n자율주행은 하드웨어와 소프트웨어 등 다양한 분야가 융합된 학문으로, 학부생 수준에서 도전하기 쉽지 않은 분야입니다. 또한 차량 플랫폼(ERP-42, Hunter2.0)과 각종 센서 등 고가의 하드웨어 장비를 다뤄야 하기에, 정확한 이론적 지식이 뒷받침 되어야 하고, 이는 많은 시간과 노력을 필요로 합니다.\n\n하지만 난이도가 높은 프로젝트인 만큼, 값진 경험을 할 수 있는 좋은 기회라고도 생각합니다!\n\n따라서 AIV는 실력도 물론 중요하지만 이와 더불어\n\"스스로 하고자 하는 열정을 가진, 꾸준하고 성실히 나아갈 수 있는 분\" 들을 찾습니다!\n\n기타 문의 사항은 AIV 인스타그램(@aiv_sejong)이나 회장 정진영으로 연락 바랍니다.",
+   "folder": "2023-12-24_C1M7bP8hDbO",
+   "photos": []
+  },
+  "C1M7s2ehjhA": {
+   "url": "https://www.instagram.com/p/C1M7s2ehjhA/",
+   "posted": "2023-12-24",
+   "caption": "",
+   "folder": "2023-12-24_C1M7s2ehjhA",
+   "photos": [
+    {
+     "src": "assets/media/posts/C1M7s2ehjhA/02",
+     "w": 1440,
+     "h": 1439
+    },
+    {
+     "src": "assets/media/posts/C1M7s2ehjhA/03",
+     "w": 1080,
+     "h": 1080
+    }
+   ]
+  },
+  "C9cXrQdBmuh": {
+   "url": "https://www.instagram.com/p/C9cXrQdBmuh/",
+   "posted": "2024-07-15",
+   "caption": "앞으로 AIV에서 공부하고 구현한 자율주행 지식들에 대해 간단한 결과물들을 공유하려고 합니다! 설명은 깊지 않게 결과 위주로 이루어져있으니 참고바랍니다 ㅎㅎ",
+   "folder": "2024-07-15_C9cXrQdBmuh",
+   "photos": [
+    {
+     "src": "assets/media/posts/C9cXrQdBmuh/01",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9cXrQdBmuh/02",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9cXrQdBmuh/03",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9cXrQdBmuh/04",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9cXrQdBmuh/05",
+     "w": 1081,
+     "h": 1081
+    }
+   ]
+  },
+  "C9kMQ2FhDbL": {
+   "url": "https://www.instagram.com/p/C9kMQ2FhDbL/",
+   "posted": "2024-07-18",
+   "caption": "대회 준비를 위해 틈틈히 수행한 인지팀의 YOLO 구현",
+   "folder": "2024-07-18_C9kMQ2FhDbL",
+   "photos": [
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/01",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/02",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/03",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/04",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/05",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/06",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/07",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/08",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9kMQ2FhDbL/09",
+     "w": 1081,
+     "h": 1081
+    }
+   ]
+  },
+  "C9t2OyphL_6": {
+   "url": "https://www.instagram.com/p/C9t2OyphL_6/",
+   "posted": "2024-07-22",
+   "caption": "오늘은 경로 생성!! 대회 미션을 위한 배달 경로 생성은 Dubins 알고리즘을 응용한 자체 개발 알고리즘입니다",
+   "folder": "2024-07-22_C9t2OyphL_6",
+   "photos": [
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/01",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/02",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/03",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/04",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/05",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/06",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/07",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/08",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/C9t2OyphL_6/09",
+     "w": 1081,
+     "h": 1081
+    }
+   ]
+  },
+  "C_kB839Bqv-": {
+   "url": "https://www.instagram.com/p/C_kB839Bqv-/",
+   "posted": "2024-09-06",
+   "caption": "테크니컬 컴퓨팅 소프트웨어 분야의 선도적인 개발업체 MathWorks사에서 교내 최초 자율주행동아리 AIV를 위한 기술세미나를 진행해주셨습니다! MATLAB/Simulink를 주로 활용하는 AIV의 작업물과 MATLAB Answers를 통해 프로님과 인연이 닿았고, 올해와 2025년 참가 예정인 대회들에 대한 기술적인 지원을 제공받게 되었습니다.\n\n기술세미나는 Path Planning, Path Tracking, C/C++ Code generation, SILS method의 4가지 agenda로 2시간동안 진행되었고, 깊이 있는 내용과 실용적인 조언으로 저희에게 영감을 주신 김종헌 부장님께 감사의 말씀을 드립니다.\n\n이러한 MathWorks사의 관심에 다시한번 진심으로 감사드리며, 앞으로도 계속 발전하는 AIV의 모습 보여드리겠습니다. 이 세미나를 기획해주신 여동훈 프로님께도 감사드립니다.\n\nAIV는 MATLAB/Simulink만을 다루는 것이 아니라, Python, C/C++등의 언어도 함께 사용합니다. 따라서 다양한 프로그래밍 언어들을 적절히 임베드하며 자율주행 시스템 개발에 관심있는 분, 이를 이용해 경진대회 참가에 관심있으신 세종대학교 학우분들은 10월7일부터 3기 모집을 실시할 예정이니 많은 관심 부탁드립니다.\n\n감사합니다.",
+   "folder": "2024-09-06_C_kB839Bqv-",
+   "photos": [
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/01",
+     "w": 1440,
+     "h": 1530
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/02",
+     "w": 1440,
+     "h": 1530
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/03",
+     "w": 1272,
+     "h": 1348
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/04",
+     "w": 1440,
+     "h": 1529
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/05",
+     "w": 1440,
+     "h": 1529
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/06",
+     "w": 1440,
+     "h": 1530
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/07",
+     "w": 1440,
+     "h": 1530
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/08",
+     "w": 1440,
+     "h": 1529
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/09",
+     "w": 1440,
+     "h": 1530
+    },
+    {
+     "src": "assets/media/posts/C_kB839Bqv-/10",
+     "w": 1440,
+     "h": 1529
+    }
+   ]
+  },
+  "DAz8ZbaBnfL": {
+   "url": "https://www.instagram.com/p/DAz8ZbaBnfL/",
+   "posted": "2024-10-09",
+   "caption": "안녕하세요, 세종대 자율주행 동아리 AIV 입니다.\n\nAIV와 함께 나아갈 3기 신입부원을 모집합니다!!\n\nAIV는 자율주행의 인지, 판단, 제어 파트를 모두 다루며 본인의 관심분야에 맞는 팀에 소속되어 활동을 수행합니다.\n\n학부생 커리큘럼 이상의 지식을 요구하기에, 소수 정예로 열심히 공부하면서 실질적으로 AIV 활동에 많은 시간을 투자할 수 있는 분을 찾습니다!\n\n투자한 시간 그 이상의 성취와 스펙, 역량을 얻어가실 것이라 확신합니다.\n\n모집 관련 안내 사항은 다음과 같고, 활동 사진 및 앞으로의 계획은 첨부한 사진을 참고해주시면 감사하겠습니다.\n\n- 모집 기간 : 10/7~10/18\n- 모집 인원 : 00명\n- 모집 대상 : 25학년도 재학생 (초과학기 가능)\n- 모집 방식 : 1차-서류 (구글폼)\n2차-대면면접 (면접 일정은 시험 이후)\n\n* 추가적인 문의사항은 아래 연락처로 연락바랍니다.\ninstgram : @aiv_sejong\n\n* SW 역량도 물론 중요하지만 무엇보다\n본인이 스스로 어려운 문제를 해결해가는 것,\n책임감있게 맡은 일을 성실히 수행하는 것,\n새로운 것을 배우려고 하는 열정\n을 가지신 분이면 주저없이 지원해주세요!\n\nAIV에서 여러분을 기다리고 있겠습니다. 감사합니다!",
+   "folder": "2024-10-09_DAz8ZbaBnfL",
+   "photos": [
+    {
+     "src": "assets/media/posts/DAz8ZbaBnfL/01",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/DAz8ZbaBnfL/02",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/DAz8ZbaBnfL/03",
+     "w": 1081,
+     "h": 1081
+    },
+    {
+     "src": "assets/media/posts/DAz8ZbaBnfL/04",
+     "w": 1081,
+     "h": 1081
+    }
+   ]
+  },
+  "DCTSHXwBMLA": {
+   "url": "https://www.instagram.com/p/DCTSHXwBMLA/",
+   "posted": "2024-11-13",
+   "caption": "잊지 못할 순간들로 채워진 AIV 2기 앞으로도 새로운 도전과 열정으로 빛날 미래를 응원하며",
+   "folder": "2024-11-13_DCTSHXwBMLA",
+   "photos": [
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/01",
+     "w": 1125,
+     "h": 1124
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/02",
+     "w": 1125,
+     "h": 1392
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/03",
+     "w": 1125,
+     "h": 1401
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/04",
+     "w": 1125,
+     "h": 1391
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/05",
+     "w": 1125,
+     "h": 1355
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/06",
+     "w": 1125,
+     "h": 1401
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/07",
+     "w": 1125,
+     "h": 1401
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/08",
+     "w": 1125,
+     "h": 1401
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/09",
+     "w": 1125,
+     "h": 1401
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/10",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DCTSHXwBMLA/11",
+     "w": 1440,
+     "h": 1440
+    }
+   ]
+  },
+  "DCVamcfI8bo": {
+   "url": "https://www.instagram.com/p/DCVamcfI8bo/",
+   "posted": "2024-11-14",
+   "caption": "MORAI 시뮬레이션을 이용한 AIV 자체개발 로직(본선 진출한 13팀 중 완주 3팀)\n\nPerception(조현석, 이우진), Localization(정진영, 길민규), Planning(길민규, 김가은), Control(정진영)로 나누어 진행했고, 대부분의 프로그래밍은 C++로 진행했습니다.\n\n지난 9월에 진행된 MathWorks 기술 세미나로부터 좋은 개발 아이디어를 얻을 수 있었습니다. 다시한번 감사드립니다.",
+   "folder": "2024-11-14_DCVamcfI8bo",
+   "photos": []
+  },
+  "DCVdjVHofUq": {
+   "url": "https://www.instagram.com/p/DCVdjVHofUq/",
+   "posted": "2024-11-14",
+   "caption": "1/5 실차 대회 영상\n\nPerception(김우진, 김현석, 이원준), Localization(김의태, 윤승민, 김우진), Planning(김준석, 김의태, 김현석), Motor Control(김의태, 김우진), Communication(김준석)으로 6명이 나누어 진행했고, 모든 로직을 MATLAB으로 개발했습니다.\n\n시뮬레이션과 달리, 실차는 주행 환경과 센서 노이즈, 하드웨어 부품 상태 등 여러가지 조건에 따라 성능이 크게 좌우됩니다. 또한 아두이노를 이용한 모터의 정밀 제어까지 요구되어, 개발 복잡도가 높았음에도 주행평가에서 안정성 검증에 성공했습니다.",
+   "folder": "2024-11-14_DCVdjVHofUq",
+   "photos": []
+  },
+  "DKTlW74zyq3": {
+   "url": "https://www.instagram.com/p/DKTlW74zyq3/",
+   "posted": "2025-05-31",
+   "caption": "[2025 자율주행 로봇레이스 1차 대회]\n\n2025.05.16\n주행테스트",
+   "folder": "2025-05-31_DKTlW74zyq3",
+   "photos": []
+  },
+  "DKTquwjTwov": {
+   "url": "https://www.instagram.com/p/DKTquwjTwov/",
+   "posted": "2025-05-31",
+   "caption": "[2025 자율주행 로봇레이스 1차 대회]\n\n2025.05.17\n예선 주행",
+   "folder": "2025-05-31_DKTquwjTwov",
+   "photos": []
+  },
+  "DLPKiyhTTsj": {
+   "url": "https://www.instagram.com/p/DLPKiyhTTsj/",
+   "posted": "2025-06-23",
+   "caption": "[2025 MATLAB EXPO]\n\n안녕하세요, AIV입니다!\n\n지난 4월 8일, AIV는 MATLAB EXPO 행사에 참가하기 위해 코엑스를 찾았습니다.\n\n이번 행사에서는 자율주행과 인공지능(AI)을 주제로, AIV 소속 2개 팀이 포스터 세션에 참여하여 그동안의 연구와 프로젝트 성과를 소개했습니다.\n\n많은 분들과 소통하며 유익한 시간을 보낼 수 있었고, AIV의 기술력과 가능성을 다시 한번 확인할 수 있는 뜻깊은 자리였습니다.\n\n앞으로도 지속적인 도전과 성장을 통해 더 나은 기술과 성과를 공유드릴 수 있도록 노력하겠습니다!\n\n감사합니다.",
+   "folder": "2025-06-23_DLPKiyhTTsj",
+   "photos": [
+    {
+     "src": "assets/media/posts/DLPKiyhTTsj/01",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLPKiyhTTsj/02",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLPKiyhTTsj/03",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLPKiyhTTsj/04",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLPKiyhTTsj/05",
+     "w": 1440,
+     "h": 1440
+    }
+   ]
+  },
+  "DLRyO6ozTDB": {
+   "url": "https://www.instagram.com/p/DLRyO6ozTDB/",
+   "posted": "2025-06-24",
+   "caption": "[2025 자율주행 로봇레이스 1차 대회]\n\n안녕하세요, AIV입니다!\n\n지난 5월 16일~17일까지, AIV는 충북대학교에서 개최된 2025 자율주행 로봇레이스에 참가하였습니다!\n\n이번 대회는 AIV의 첫 출전이었지만, 끝까지 완주하며 값진 첫 성과를 거둘 수 있었습니다.\n\n낯선 도전 속에서도 밤낮없이 준비해 준 모두 정말 수고 많았고, 무엇보다 끝까지 달려준 팀원들과 에이붕에게 감사드립니다.\n\n이번 경험을 바탕으로, 다음 대회에서는 더 나은 모습과 성과로 돌아오겠습니다.\n\n감사합니다!",
+   "folder": "2025-06-24_DLRyO6ozTDB",
+   "photos": [
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/01",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/02",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/05",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/06",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/07",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/08",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/09",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DLRyO6ozTDB/10",
+     "w": 1440,
+     "h": 1440
+    }
+   ]
+  },
+  "DMjV4jSzQ7y": {
+   "url": "https://www.instagram.com/p/DMjV4jSzQ7y/",
+   "posted": "2025-07-26",
+   "caption": "[2025 자율주행 해커톤]\n\n안녕하세요, AIV입니다!\n\n지난 7월 9일~11일까지, AIV는 한국자율주행산업협회에서 개최한 2025 자율주행 해커톤에 참가하였습니다!\n\n이번 해커톤에서는 1/10 스케일의 모형 자동차에 자율주행 기능을 직접 구현하며, 신호등 인식, 라바콘 주행, AR태그 자세 인식, 차선 인지 등 다양한 예선 미션을 수행했습니다.\n\n예선을 통과한 이후에는, 팀별 레이싱 경주 형식의 본선 미션을 수행하였습니다.\n\nAIV에서는 총 2팀이 출전하였으며, 모두 첫 출전임에도 불구하고 최종 본선 8강까지 진출하는 멋진 성과를 얻을 수 있었습니다!\n\n제한된 환경과 짧은 준비 기간 속에서 끝까지 최선을 다해준 AIV 부원들 정말 수고 많으셨습니다.\n\n다음에도 더욱 성장하고 도전하는 모습 보여드리겠습니다.\n\n감사합니다.",
+   "folder": "2025-07-26_DMjV4jSzQ7y",
+   "photos": [
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/01",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/02",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/03",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/04",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/05",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/06",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/07",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/08",
+     "w": 1440,
+     "h": 1440
+    },
+    {
+     "src": "assets/media/posts/DMjV4jSzQ7y/09",
+     "w": 1440,
+     "h": 1440
+    }
+   ]
+  },
+  "DQrHg4gEydV": {
+   "url": "https://www.instagram.com/p/DQrHg4gEydV/",
+   "posted": "2025-11-05",
+   "caption": "[2025 자율주행 로봇레이스 2차 대회]\n\n안녕하세요, AIV입니다!\n\n지난 7월 9일~10일, AIV는 제주 신화월드에서 열린 2025 자율주행 로봇레이스 2차 대회에 참가했습니다.\n\n1차 대회의 아쉬움을 발판 삼아, 이번 대회에서는 성장과 도전 끝에 당당히 1등을 차지했습니다!\n\n무더운 날씨와 어려운 환경 속에서도 끝까지 최선을 다한 AIV 모두 정말 고생 많았습니다\n다음 대회에서도 한층 발전한 모습으로 돌아오겠습니다.\n\n감사합니다!",
+   "folder": "2025-11-05_DQrHg4gEydV",
+   "photos": [
+    {
+     "src": "assets/media/posts/DQrHg4gEydV/01",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DQrHg4gEydV/02",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DQrHg4gEydV/04",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DQrHg4gEydV/05",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DQrHg4gEydV/06",
+     "w": 1439,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DQrHg4gEydV/07",
+     "w": 1440,
+     "h": 1080
+    }
+   ]
+  },
+  "DQtbhPuk9rn": {
+   "url": "https://www.instagram.com/p/DQtbhPuk9rn/",
+   "posted": "2025-11-06",
+   "caption": "[2025 대학생 창작 모빌리티 경진대회]\n\n라바콘 경로 주행 실차 테스트",
+   "folder": "2025-11-06_DQtbhPuk9rn",
+   "photos": []
+  },
+  "DQ5cUW_E91O": {
+   "url": "https://www.instagram.com/p/DQ5cUW_E91O/",
+   "posted": "2025-11-11",
+   "caption": "[2025 대학생 창작 모빌리티 경진대회]\n\n안녕하세요, AIV입니다!\n\n지난 10월 31일~11월 1일, AIV는 2025 대학생 창작 모빌리티 경진대회에 참가했습니다.\n\n이번 대회에서 AIV는 미션별 팀을 구성하여 각 과제를 수행하였으며, 모든 팀원이 적극적으로 참여하여 끝까지 최선을 다하였습니다. 대부분의 참가자가 처음 도전하는 분야였지만, 서로 협력하며 문제를 해결해 나가는 과정 속에서 많은 성장을 이뤄냈습니다.\n\n이번 경험을 통해 AIV는 기술적 역량뿐만 아니라 팀워크와 창의적 문제해결 능력의 중요성을 다시 한번 느낄 수 있었습니다. 앞으로도 AIV는 새로운 도전에 끊임없이 나서며, 지속적인 발전을 통해 더 나은 미래를 만들어가겠습니다.\n\n어려운 환경에서도 끝까지 함께 달려준 모든 동아리원들께 진심으로 감사드립니다.\n앞으로 AIV의 새로운 도전과 빛나는 미래를 진심으로 응원합니다\n\n다들 수고 많으셨습니다!\n\n감사합니다.",
+   "folder": "2025-11-11_DQ5cUW_E91O",
+   "photos": [
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/01",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/03",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/04",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/05",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/06",
+     "w": 1438,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/07",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/08",
+     "w": 1438,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/09",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DQ5cUW_E91O/10",
+     "w": 1438,
+     "h": 1079
+    }
+   ]
+  },
+  "DQ_4N7jkyTs": {
+   "url": "https://www.instagram.com/p/DQ_4N7jkyTs/",
+   "posted": "2025-11-13",
+   "caption": "안녕하세요 세종대학교 자율주행 동아리 AIV(에이브)에서 4기 신입 부원을 모집합니다!!\n\nAIV(Autonomous intelligent Vehicles)는 하드웨어/소프트웨어 환경에서 자율주행의 전반적인 기술 구현을 목표로 합니다.\n\n자율주행의 인지, 측위, 판단, 제어 파트를 모두 다루며 본인의 관심분야에 맞는 팀에 소속되어 활동을 수행합니다.\n\n학부생 커리큘럼 이상의 지식을 요구하기에, 소수 정예로 열심히 공부하면서 실질적으로 AIV 활동에 많은 시간을 투자할 수 있는 분을 찾습니다!\n\n투자한 시간 그 이상의 성취와 스펙, 역량을 얻어가실 것이라 확신합니다.\n\n모집 관련 안내 사항은 다음과 같고, 동아리 관련 다양한 정보는 첨부한 사진을 참고해주시면 감사하겠습니다.\n\n<모집 대상>\n- 26년도 1학기 기준 2학년 이상 재학생\n- 전공무관\n\n<모집 직무>\n- TEAM PERCEPTION\n- TEAM LOCALIZATION\n- TEAM PLANNING\n- TEAM CONTROL\n\n<모집 기간 안내>\n1. 서류접수: 11.14(금) ~ 11.23(일)\n2. 서류 합격 발표: 11.28(금)\n3. 대면 면접: 12.01(월) ~ 12.02(화)\n4. 최종 합격 발표: 12.08(월)\n\n<모집 방법>\n- 1차 : 구글 폼 서류 지원 - 프로필에 링크있습니다!!\n(\n\n- 2차 : 대면 면접 (구체적인 시간 및 장소는 서류 합격자 대상 공지 예정)\n\n* 기타 문의 사항은 AIV 인스타그램(@aiv_sejong)이나 회장 김현석으로 연락 바랍니다.\n\n* SW 역량도 물론 중요하지만 무엇보다\n본인이 스스로 어려운 문제를 해결해가는 것,\n책임감 있게 맡은 일을 성실히 수행하는 것,\n새로운 것을 배우려고 하는 열정\n을 가지신 분이라면 주저없이 지원해주세요!\n\nAIV에서 여러분을 기다리고 있겠습니다. 감사합니다!",
+   "folder": "2025-11-13_DQ_4N7jkyTs",
+   "photos": [
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/00-poster",
+     "w": 1414,
+     "h": 2000
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/01",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/02",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/03",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/04",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/05",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/06",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/07",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/08",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/09",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/10",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/11",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/12",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/13",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/14",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/15",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/16",
+     "w": 1439,
+     "h": 809
+    },
+    {
+     "src": "assets/media/posts/DQ_4N7jkyTs/17",
+     "w": 1439,
+     "h": 809
+    }
+   ]
+  },
+  "DRMoYZuE2wZ": {
+   "url": "https://www.instagram.com/p/DRMoYZuE2wZ/",
+   "posted": "2025-11-18",
+   "caption": "[2025 대학생 창작 모빌리티 경진대회]\n\n2025.10.31\n사선 주차 및 주행",
+   "folder": "2025-11-18_DRMoYZuE2wZ",
+   "photos": []
+  },
+  "DRovuchEQNo": {
+   "url": "https://www.instagram.com/p/DRovuchEQNo/",
+   "posted": "2025-11-29",
+   "caption": "[자율주행 모빌리티 레이싱 대회]\n\n2025.11.28",
+   "folder": "2025-11-29_DRovuchEQNo",
+   "photos": []
+  },
+  "DTJ7EZiEw5r": {
+   "url": "https://www.instagram.com/p/DTJ7EZiEw5r/",
+   "posted": "2026-01-06",
+   "caption": "[2025 자율주행 모빌리티 레이싱 대회]\n\n안녕하세요, AIV입니다!\n\n지난 11월 26일~11월 28일, AIV는 자율주행 모빌리티 레이싱 대회 (1/5) 부문에 참가했습니다.\n\nAIV는 이번 대회에서 차선 인지, 장애물 인지 및 판단, 주행 제어 등의 기술을 직접 구현하며 실차 기반 자율주행 기술의 완성도를 높이기 위해 노력하였습니다. 짧은 대회 준비 기간에 야간과 새벽을 가리지 않고 개발에 몰두하여, 밤낮없이 최선을 다해 대회에 임한 부원들 모두 수고하셨습니다.\n\n그 결과, 총 11개 팀 중 3위 우수상이라는 값진 성과를 거둘 수 있었습니다\n\n끝까지 노력해 준 AIV에게 감사드리며, 앞으로도 더 발전된 모습으로 도전하겠습니다.\n\n감사합니다.",
+   "folder": "2026-01-06_DTJ7EZiEw5r",
+   "photos": [
+    {
+     "src": "assets/media/posts/DTJ7EZiEw5r/01",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DTJ7EZiEw5r/02",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DTJ7EZiEw5r/03",
+     "w": 1439,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DTJ7EZiEw5r/04",
+     "w": 1438,
+     "h": 1079
+    },
+    {
+     "src": "assets/media/posts/DTJ7EZiEw5r/06",
+     "w": 1438,
+     "h": 1079
+    }
+   ]
+  },
+  "DVDtS_RE41h": {
+   "url": "https://www.instagram.com/p/DVDtS_RE41h/",
+   "posted": "2026-02-22",
+   "caption": "AIV 선배님들 졸업을 진심으로 축하드립니다!\n\n그동안 보여주신 열정과 노력 덕분에 저희도 많은 것을 배우고 성장할 수 있었습니다. 새로운 출발선에서 펼쳐질 선배님들의 도전과 꿈을 진심으로 응원하겠습니다. 앞으로의 모든 순간이 뜻깊고, 원하는 목표를 모두 이루시길 바랍니다.\n\n다시 한 번 졸업을 진심으로 축하드립니다!",
+   "folder": "2026-02-22_DVDtS_RE41h",
+   "photos": [
+    {
+     "src": "assets/media/posts/DVDtS_RE41h/01",
+     "w": 1440,
+     "h": 1844
+    },
+    {
+     "src": "assets/media/posts/DVDtS_RE41h/02",
+     "w": 1440,
+     "h": 1835
+    },
+    {
+     "src": "assets/media/posts/DVDtS_RE41h/03",
+     "w": 1440,
+     "h": 1844
+    },
+    {
+     "src": "assets/media/posts/DVDtS_RE41h/04",
+     "w": 1440,
+     "h": 1844
+    },
+    {
+     "src": "assets/media/posts/DVDtS_RE41h/06",
+     "w": 1440,
+     "h": 1844
+    }
+   ]
+  },
+  "DXvoxP-E8nM": {
+   "url": "https://www.instagram.com/p/DXvoxP-E8nM/",
+   "posted": "2026-04-30",
+   "caption": "[제5회 국제 대학생 EV 자율주행 경진대회]\n\n안녕하세요, AIV입니다!\n\n지난 3월 24일 ~ 27일, AIV는 제5회 국제 대학생 EV 자율주행 경진대회에 참가했습니다.\n\n이번 대회에서 AIV는 총 3개 부문(1/2, 1/5, 1/10)에 참가하여 각기 다른 미션을 수행하며 자율주행 시스템의 전 과정을 직접 설계하고 구현했습니다.\n\n그 결과, 1/2 부문 장려상, 1/5 부문 우수상, 1/10 부문 우수상을 수상하며 의미 있는 성과를 만들어낼 수 있었습니다.\n\n특히 이번 대회는 4기 신입원들에게 첫 공식 출전이었기에 모든 과정이 쉽지 않은 도전의 연속이었습니다.\n낯선 문제와 예상치 못한 상황 속에서도 팀원들은 밤낮없이 고민하고 검증하며 끝까지 해결해 나가느라 정말 수고 많았습니다.\n\n끝까지 노력해준 AIV 팀원들에게 감사드리며, 앞으로도 더 발전된 모습으로 도전하겠습니다.\n\n감사합니다.",
+   "folder": "2026-04-30_DXvoxP-E8nM",
+   "photos": [
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/01",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/02",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/03",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/04",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/05",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/06",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/07",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/08",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/09",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/10",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/11",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/12",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/16",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DXvoxP-E8nM/17",
+     "w": 1440,
+     "h": 1080
+    }
+   ]
+  },
+  "DaHR-gOE8sR": {
+   "url": "https://www.instagram.com/p/DaHR-gOE8sR/",
+   "posted": "2026-06-28",
+   "caption": "[2026 자율주행 로봇레이스 2차 대회]\n\n안녕하세요, AIV입니다!\n\n지난 5월 22일부터 24일까지 AIV는 충북대학교에서 개최된 2026 자율주행 로봇레이스 2차 대회에 참가했습니다.\n\n이번 대회는 올해 두 번째 출전으로, 이전 대회보다 한층 발전한 모습으로 값진 성과를 얻을 수 있었습니다.\n\n더운 날씨에도 밤낮없이 함께 준비해 준 모든 팀원들에게 진심으로 감사드립니다.\n\n이번 대회를 통해 얻은 경험을 바탕으로, 앞으로도 한 단계 더 성장한 모습으로 찾아뵙겠습니다.",
+   "folder": "2026-06-28_DaHR-gOE8sR",
+   "photos": [
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/01",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/02",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/03",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/04",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/05",
+     "w": 1440,
+     "h": 1080
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/06",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/07",
+     "w": 1440,
+     "h": 1085
+    },
+    {
+     "src": "assets/media/posts/DaHR-gOE8sR/09",
+     "w": 1440,
+     "h": 1085
+    }
+   ]
+  },
+  "Ddx6fJXE7a_": {
+   "url": "https://www.instagram.com/p/Ddx6fJXE7a_/",
+   "posted": "2026-09-27",
+   "caption": "[AIV Homecoming 2026]\n\n안녕하세요, AIV입니다!\n\n지난 9월 19일, AIV 1기부터 4기까지 모든 기수가 한자리에 모여 ‘AIV Homecoming 2026’을 진행했습니다.\n\n오랜만에 AIV 선·후배가 한자리에 모여 반가운 얼굴들과 근황을 나누고, 후배들은 선배님들의 다양한 경험과 조언을 들으며 뜻깊은 시간을 보냈습니다.\n\n바쁜 와중에도 기꺼이 자리해 좋은 이야기와 경험을 나누어주신 선배님들과, 적극적으로 함께해준 후배들 모두에게 진심으로 감사드립니다.\n\n앞으로도 AIV를 통해 이어진 인연이 계속되어, 다양한 자리에서 다시 만날 수 있기를 바랍니다.\n\nAIV Homecoming 2026에 함께해주신 모든 분들께 다시 한번 감사드립니다!",
+   "folder": "2026-09-27_Ddx6fJXE7a_",
+   "photos": [
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/01",
+     "w": 2000,
+     "h": 1500
+    },
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/02",
+     "w": 2000,
+     "h": 1507
+    },
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/03",
+     "w": 2000,
+     "h": 1507
+    },
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/04",
+     "w": 2000,
+     "h": 1508
+    },
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/05",
+     "w": 2000,
+     "h": 1507
+    },
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/06",
+     "w": 2000,
+     "h": 1507
+    },
+    {
+     "src": "assets/media/posts/Ddx6fJXE7a_/07",
+     "w": 2000,
+     "h": 1507
+    }
+   ]
+  },
+  "De6kjF0TlBY": {
+   "url": "https://www.instagram.com/p/De6kjF0TlBY/",
+   "posted": "2026-10-25",
+   "caption": "[세종대학교 자율주행 동아리 AIV 5기 신입 부원 모집]\n\n안녕하세요! 세종대학교 자율주행 동아리 AIV(Autonomous Intelligent Vehicles)에서 5기 신입 부원을 모집합니다!\n\nAIV는 자율주행의 인지, 측위, 판단, 제어 분야를 학습하고, 실제 하드웨어 및 소프트웨어 환경에서 자율주행 기술을 직접 구현하는 동아리입니다.\n\n전공이나 관련 경험보다 스스로 문제를 해결하려는 자세, 책임감 있는 태도, 새로운 기술을 배우려는 열정을 중요하게 생각합니다.\n\n자율주행에 관심이 있고 다양한 프로젝트와 대회에 참여하며 함께 성장하고 싶은 분들의 많은 지원 바랍니다!\n\n모집 대상\n\n* 2027학년도 재학생 (전공 무관)\n* 1년 이상 성실하게 활동할 수 있는 분 우대\n\n모집 분야\n\n* TEAM PERCEPTION\n* TEAM LOCALIZATION\n* TEAM PLANNING\n* TEAM CONTROL\n\n모집 일정\n\n* 서류 접수: 10/26(월) ~ 11/09(월)\n* 서류 합격 발표: 11/11(수)\n* 대면 면접: 11/14(토) ~ 11/15(일)\n* 최종 합격 발표: 11/23(월)\n\n지원 방법\n\n* 1차: 구글 폼 서류 지원 (프로필 링크 참고)\n* 2차: 대면 면접\n\n문의\n\n* Instagram: @aiv_sejong\n\n동아리 활동 및 프로젝트에 대한 자세한 내용은 AIV 공식 인스타그램(@aiv_sejong)에서 확인하실 수 있습니다.\n\n자율주행에 관심 있는 학우 여러분의 많은 지원 부탁드립니다!",
+   "folder": "2026-10-25_De6kjF0TlBY",
+   "photos": [
+    {
+     "src": "assets/media/posts/De6kjF0TlBY/01",
+     "w": 1500,
+     "h": 2000
+    }
+   ]
+  }
+ },
+ "highlights": {
+  "AIV-1": [
+   {
+    "src": "assets/media/highlights/aiv-1/03",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-1/04",
+    "w": 1125,
+    "h": 2000
+   }
+  ],
+  "AIV-2": [
+   {
+    "src": "assets/media/highlights/aiv-2/01",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/03",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/04",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/06",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/07",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/09",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/12",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/14",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/16",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/19",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/26",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/27",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/28",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/29",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/31",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/32",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/33",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/34",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/35",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/37",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/38",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/39",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/40",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/41",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/42",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/43",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/44",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/46",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/47",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/48",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/50",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/53",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/54",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/55",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/56",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/59",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/60",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/62",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/63",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/64",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/66",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/68",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/70",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/71",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/72",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/73",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/74",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/76",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/77",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/80",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/85",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/90",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/91",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/92",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/93",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/96",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/97",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/98",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/99",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-2/100",
+    "w": 1080,
+    "h": 1920
+   }
+  ],
+  "AIV-3": [
+   {
+    "src": "assets/media/highlights/aiv-3/02",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/03",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/04",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/05",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/06",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/07",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/08",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/09",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/10",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/11",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/12",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/13",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/14",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/15",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/16",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/18",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/20",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/21",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/22",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/24",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/25",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/27",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/28",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/30",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/33",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/34",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/35",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/38",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/39",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/40",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/41",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/42",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/43",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/44",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/45",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/46",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/47",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/50",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/52",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/53",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/54",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/55",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/56",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/57",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/58",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/59",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/60",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/61",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/62",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/63",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/64",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/65",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/66",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/67",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/68",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/69",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/70",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/71",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/72",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/73",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/74",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/75",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/76",
+    "w": 2000,
+    "h": 1125
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/77",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/79",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/80",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/81",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-3/82",
+    "w": 1080,
+    "h": 1920
+   }
+  ],
+  "AIV-4": [
+   {
+    "src": "assets/media/highlights/aiv-4/01",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/02",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/03",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/05",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/06",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/07",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/08",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/10",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/13",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/14",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/15",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/16",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/17",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/18",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/19",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/20",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/21",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/22",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/23",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/25",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/27",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/28",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/31",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/32",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/33",
+    "w": 1125,
+    "h": 2000
+   },
+   {
+    "src": "assets/media/highlights/aiv-4/34",
+    "w": 1125,
+    "h": 2000
+   }
+  ]
+ },
+ "hero": [
+  {
+   "src": "assets/hero/hero-1",
+   "alt": "대회장에 선 AIV 1/2 스케일 자율주행 차량의 앞모습",
+   "w": 2400,
+   "h": 1350
+  },
+  {
+   "src": "assets/hero/hero-2",
+   "alt": "야간 시험 중 AIV 1/2 스케일 차량 위에서 노트북으로 작업하는 부원들",
+   "w": 2880,
+   "h": 1620
+  },
+  {
+   "src": "assets/hero/hero-3",
+   "alt": "제5회 국제 대학생 EV 자율주행 경진대회 부스 앞에 모인 AIV 부원들",
+   "w": 2400,
+   "h": 1350
+  },
+  {
+   "src": "assets/hero/hero-4",
+   "alt": "1/2 Advanced Autonomous Robot Race 현수막 앞의 AIV 차량과 팀",
+   "w": 2400,
+   "h": 1350
+  },
+  {
+   "src": "assets/hero/hero-5",
+   "alt": "캠퍼스 건물 앞 야간 콘 코스에서 주행 시험을 준비하는 AIV 부원들",
+   "w": 2688,
+   "h": 1512
+  },
+  {
+   "src": "assets/hero/hero-6",
+   "alt": "AIV Homecoming 2026에 모인 1기부터 4기까지의 부원들",
+   "w": 3072,
+   "h": 1728
+  }
+ ]
+}

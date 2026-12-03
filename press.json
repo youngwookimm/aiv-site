@@ -1,0 +1,48 @@
+{
+  "articles": [
+    {
+      "title": "세종대 자율주행 동아리 AIV팀, 국제대회 연속 성과로 미래모빌리티 경쟁력 입증",
+      "url": "https://www.enewstoday.co.kr/news/articleView.html?idxno=2417908",
+      "outlet": "이뉴스투데이",
+      "date": "2026-04-13",
+      "image": "assets/media/posts/DXvoxP-E8nM/01"
+    },
+    {
+      "title": "세종대 자율주행 AIV팀,1/5 자율주행 모빌리티 레이싱 대회 우수상...미래형 스마트 모빌리티 기술 선도",
+      "url": "https://www.hani.co.kr/arti/economy/biznews/1234680.html",
+      "outlet": "한겨레",
+      "date": "2025-12-15",
+      "image": "assets/media/posts/DTJ7EZiEw5r/01"
+    },
+    {
+      "title": "세종대 자율주행 AIV팀,  ‘국제 대학생 EV 자율주행 경진대회’ 최종 우승",
+      "url": "http://news.unn.net/news/articleView.html?idxno=581688",
+      "outlet": "한국대학신문",
+      "date": "2025-07-24",
+      "image": "assets/media/posts/DQrHg4gEydV/01"
+    },
+    {
+      "title": "[수상] 길민규, 김가은 재학생 2024년 HL FMA 자율주행 경진대회 대상 수상",
+      "url": "https://air.sejong.ac.kr/bbs_shop/read.htm?me_popup=&auto_frame=&cate_sub_idx=0&search_first_subject=&list_mode=board&board_code=news&search_key=&key=&page=&idx=824431",
+      "outlet": "세종대학교 AI로봇학과",
+      "date": "2024-11-16",
+      "image": "assets/press/hlfma"
+    }
+  ],
+  "videos": [
+    {
+      "title": "세종대학교 SKBS 인터뷰",
+      "url": "https://www.youtube.com/watch?v=2hVOgy2CUAQ&t=478s",
+      "channel": "SKBS 뉴스 2026년 5월호",
+      "date": "2026-05-29",
+      "image": "assets/press/yt-2hVOgy2CUAQ"
+    },
+    {
+      "title": "2024 Simulink Student Challenge 발표 영상",
+      "url": "https://www.youtube.com/watch?v=cgGkNM5VvG4",
+      "channel": "강화학습 기반 AMR 제어",
+      "date": "2024-12-20",
+      "image": "assets/press/yt-cgGkNM5VvG4"
+    }
+  ]
+}
