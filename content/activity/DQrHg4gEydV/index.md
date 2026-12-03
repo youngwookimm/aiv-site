@@ -14,7 +14,7 @@
   ],
   "cover": "",
   "instagram": "https://www.instagram.com/p/DQrHg4gEydV/",
-  "project": ""
+  "project": "ev-racing"
 }
 지난 7월 9일~10일, AIV는 제주 신화월드에서 열린 2025 자율주행 로봇레이스 2차 대회에 참가했습니다.
 

@@ -395,7 +395,7 @@ time { font-variant-numeric: tabular-nums; }
 .chip-link:hover { border-color: var(--navy); }
 .media-frame { margin: 1rem 0 2rem; }
 .media-frame img, .media-frame video { width: 100%; border-radius: var(--radius); background: var(--char); }
-.video-frame video { width: min(100%, 26rem); aspect-ratio: 9 / 16; max-height: 78svh; }
+.video-frame video { width: min(100%, 26rem); aspect-ratio: 9 / 16; max-height: 78svh; margin-inline: auto; }
 figcaption { margin-top: .7rem; color: var(--muted); font-size: var(--text-sm); }
 
 .gallery { margin-top: clamp(2.5rem, 5vw, 4rem); }

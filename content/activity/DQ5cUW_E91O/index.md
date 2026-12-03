@@ -17,7 +17,7 @@
   ],
   "cover": "",
   "instagram": "https://www.instagram.com/p/DQ5cUW_E91O/",
-  "project": "cones"
+  "project": "carsa"
 }
 지난 10월 31일~11월 1일, AIV는 2025 대학생 창작 모빌리티 경진대회에 참가했습니다.
 

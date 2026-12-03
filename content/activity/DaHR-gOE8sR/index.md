@@ -16,7 +16,7 @@
   ],
   "cover": "",
   "instagram": "https://www.instagram.com/p/DaHR-gOE8sR/",
-  "project": ""
+  "project": "ev-racing"
 }
 지난 5월 22일부터 24일까지 AIV는 충북대학교에서 개최된 2026 자율주행 로봇레이스 2차 대회에 참가했습니다.
 

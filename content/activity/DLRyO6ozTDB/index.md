@@ -16,7 +16,7 @@
   ],
   "cover": "",
   "instagram": "https://www.instagram.com/p/DLRyO6ozTDB/",
-  "project": ""
+  "project": "ev-racing"
 }
 지난 5월 16일~17일까지, AIV는 충북대학교에서 개최된 2025 자율주행 로봇레이스에 참가하였습니다!
 

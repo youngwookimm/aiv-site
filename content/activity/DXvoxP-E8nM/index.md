@@ -22,7 +22,7 @@
   ],
   "cover": "02.webp",
   "instagram": "https://www.instagram.com/p/DXvoxP-E8nM/",
-  "project": ""
+  "project": "ev-racing"
 }
 지난 3월 24일 ~ 27일, AIV는 제5회 국제 대학생 EV 자율주행 경진대회에 참가했습니다.
 
