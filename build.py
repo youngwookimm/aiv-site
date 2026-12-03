@@ -578,6 +578,8 @@ def load_project(entry):
         "video": IMAGES.file(cms.entry_file(entry, video.removeprefix("./"), ROOT)) if video else "",
         "poster": entry_photo(entry, meta.get("video_poster")), "youtube": youtube,
         "activities": [text(code) for code in meta.get("activities") or [] if text(code)],
+        "links": [{"title": text(item.get("title")), "url": text(item.get("url")), "source": text(item.get("source"))}
+                  for item in meta.get("links") or [] if text(item.get("title")) and text(item.get("url"))],
         "body": body, "headings": headings, "where": where,
     }
 
@@ -817,14 +819,14 @@ class SiteBuilder:
             <ul class="cards cards-feature">{recent_cards}</ul>
           </div>
         </section>"""
-        project, feature = self.featured_project()
+        features = self.featured_projects()
         featured = f"""
         <section class="section section-wash">
           <div class="wrap">
             <div class="section-head"><h2>대표 프로젝트</h2><a class="text-arrow" href="projects.html">프로젝트 전체 {icon("arrow")}</a></div>
-            {feature}
+            <ul class="project-list">{"".join(f"<li>{card}</li>" for card in features)}</ul>
           </div>
-        </section>"""
+        </section>""" if features else ""
         press_section = f"""
         <section class="section">
           <div class="wrap">
@@ -844,13 +846,11 @@ class SiteBuilder:
         </section>"""
         page("index", "홈", hero + intro + featured + achievements + recent + press_section + join, home=True)
 
-    def featured_project(self):
-        """Card of the first featured project, shown on the home and projects pages. ("", "") without projects."""
+    def featured_projects(self, limit=3):
+        """Cards of the featured projects for the home page (the first project when none is marked)."""
         projects = self.data["projects"]
-        if not projects:
-            return "", ""
-        project = next((item for item in projects if item["featured"]), projects[0])
-        return project["title"], project_feature(project)
+        chosen = [item for item in projects if item["featured"]][:limit] or projects[:1]
+        return [project_feature(project) for project in chosen]
 
     def about(self):
         """About menu: introduction, history, people, equipment, rules."""
@@ -1057,6 +1057,12 @@ class SiteBuilder:
                 + "".join(post_card(entry, entry_url(entry), entry["coverPhoto"]) for entry in related) + "</ul></section>"
                 if related else ""
             )
+            links_html = (
+                '<section class="project-related"><h2>관련 기사·자료</h2><ul class="rows project-links">'
+                + "".join(f'<li>{link(item["url"], item["title"])}' + (f'<span>{escape(item["source"])}</span>' if item["source"] else "") + "</li>"
+                          for item in project["links"]) + "</ul></section>"
+                if project["links"] else ""
+            )
             video = project_video(project)
             cover = ""
             if project["cover"] and not video:
@@ -1073,6 +1079,7 @@ class SiteBuilder:
               <div class="narrow prose">{project["body"]}</div>
               {gallery(project["gallery"], "project", project["title"])}
               {related_html}
+              {links_html}
             </article>""", "detail-body")
             page(f'project-{project["slug"]}', project["title"], body, section="activity", description=project["summary"])
 

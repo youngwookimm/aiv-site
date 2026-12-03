@@ -70,7 +70,7 @@ python -X utf8 -m unittest -v         # 테스트
    - Repository access: **Only select repositories** → 이 저장소 하나
    - Permissions: **Contents: Read and write** (Metadata는 자동)
    - 만료: 90일 권장. 만료되면 새로 만들어 다시 로그인합니다.
-3. `/admin`에서 **토큰으로 로그인**을 누르고 붙여 넣습니다. 토큰은 그 브라우저에만 저장됩니다. 공용 PC에서는 쓰고 나서 오른쪽 위 메뉴에서 로그아웃합니다.
+3. `/admin`에서 **액세스 토큰으로 로그인**을 누르고 붙여 넣습니다. 토큰은 그 브라우저에만 저장됩니다. 공용 PC에서는 쓰고 나서 오른쪽 위 메뉴에서 로그아웃합니다.
 4. 사람이 나가면 Collaborators에서 빼면 그 사람의 토큰도 더 이상 쓸 수 없습니다.
 
 ### 나중에 고려할 것

@@ -139,7 +139,7 @@ collections:
         options: [Perception, Localization, Planning, Control, HW]
       - { name: summary, label: 한 줄 소개, widget: text, hint: 목록 카드와 글 맨 위에 보입니다. }
       - { name: cover, label: 대표 사진, widget: image, required: false }
-      - { name: featured, label: 홈 화면 대표 프로젝트, widget: boolean, default: false, required: false, hint: 켜 둔 프로젝트 중 순서가 가장 앞선 것이 홈 화면에 나옵니다. }
+      - { name: featured, label: 홈 화면 대표 프로젝트, widget: boolean, default: false, required: false, hint: 켜 둔 프로젝트가 순서대로 홈 화면에 나옵니다(최대 3개). }
       - { name: order, label: 순서, widget: number, value_type: int, default: 100, required: false, hint: 작은 숫자가 먼저 나옵니다. }
       - name: youtube
         label: 유튜브 영상 주소
@@ -176,6 +176,21 @@ collections:
         display_fields: ['{{date}} {{title}}']
         search_fields: [title]
 
+      - name: links
+        label: 관련 기사·자료
+        label_singular: 링크
+        widget: list
+        collapsed: true
+        required: false
+        summary: '{{fields.title}}'
+        hint: 언론 기사, 세미나 자료, 대회 공식 페이지처럼 함께 보면 좋은 글의 주소를 넣으세요.
+        fields:
+          - { name: title, label: 제목, widget: string }
+          - { name: source, label: 출처, widget: string, required: false, hint: '예) 헤럴드경제 · 2025.07.23' }
+          - name: url
+            label: 주소
+            widget: string
+            pattern: ['^https?://', 'https:// 로 시작하는 주소를 붙여 넣어 주세요.']
   - name: blog
     label: 기술 블로그
     label_singular: 기술 블로그 글

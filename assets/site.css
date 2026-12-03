@@ -837,3 +837,7 @@ dialog.sheet form { margin-top: 1.75rem; }
   .signature { width: 10rem; }
   .project-facts { grid-template-columns: 4.5rem minmax(0, 1fr); }
 }
+.project-links li { display: grid; gap: .1rem; }
+.project-links a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.project-links a:hover { color: var(--navy); text-decoration: underline; }
+.project-links span { color: var(--muted); font-size: var(--text-sm); }
