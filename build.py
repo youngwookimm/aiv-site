@@ -741,7 +741,7 @@ class SiteBuilder:
                 page(entry_url(entry)[:-5], entry["title"], body, section=section, description=entry.get("summary"))
 
     def home(self):
-        """Home page: hero, intro, awards, recent posts, featured project, press, join banner."""
+        """Home page: hero, intro, featured project, awards, recent posts, press, join banner."""
         page, entry_url, activities, history, articles = self.page, self.entry_url, self.activities, self.history, self.articles
         slides = self.data["hero"]
         if not slides:
@@ -842,7 +842,7 @@ class SiteBuilder:
             <a class="btn btn-light" href="recruit.html">모집 안내 보기</a>
           </div>
         </section>"""
-        page("index", "홈", hero + intro + achievements + recent + featured + press_section + join, home=True)
+        page("index", "홈", hero + intro + featured + achievements + recent + press_section + join, home=True)
 
     def featured_project(self):
         """Card of the first featured project, shown on the home and projects pages. ("", "") without projects."""

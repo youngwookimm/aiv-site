@@ -662,6 +662,18 @@ dialog.sheet form { margin-top: 1.75rem; }
 .lb-next { right: 1.25rem; top: 50%; translate: 0 -50%; }
 .lb-count { position: absolute; bottom: 1.25rem; left: 50%; translate: -50% 0; font-size: var(--text-sm); color: rgb(255 255 255 / 80%); }
 
+/* ------------------------------------------------------------- projects */
+.project-list { display: grid; gap: clamp(2rem, 4vw, 3rem); list-style: none; }
+.feature-meta { margin-bottom: .6rem; color: var(--muted); font-size: var(--text-sm); }
+.project-facts { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .6rem 1.25rem; margin: 0 0 2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+.detail-lead + .project-facts { border-top: 0; padding-top: 0; }
+.project-facts dt { color: var(--muted); font-size: var(--text-sm); font-weight: 600; padding-top: .12rem; }
+.project-facts dd { margin: 0; color: var(--ink); }
+.embed { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: var(--char); }
+.embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.project-related { margin-top: clamp(3rem, 6vw, 5rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+.project-related h2 { margin-bottom: 1.5rem; }
+
 /* ----------------------------------------------------------- responsive */
 @media (max-width: 64rem) {
   .gnb-link { font-size: var(--text-body); padding-inline: .85rem; }
@@ -740,4 +752,88 @@ dialog.sheet form { margin-top: 1.75rem; }
 
 @media (max-width: 30rem) {
   .contact-list li { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------- phone refinements
+   Smaller type and spacing, list-style cards (thumbnail + text) instead of
+   full-width photo cards, and a hero that keeps the 4:5 crop instead of
+   stretching it to the full screen height. */
+@media (max-width: 47.99rem) {
+  .hero { min-height: min(100svh, max(32rem, 132vw)); }
+  .hero h1 { font-size: clamp(2.5rem, 11vw, 3.25rem); margin-bottom: 1rem; }
+  .hero-copy { padding-bottom: 1.5rem; }
+  .hero-copy p { margin-bottom: 1.25rem; }
+  .hero-controls { padding-bottom: 1rem; }
+}
+@media (max-width: 40rem) {
+  :root { --text-body: 1rem; --text-sm: .875rem; --text-heading: 1.375rem; --header-h: 60px; }
+  body { line-height: 1.65; }
+  .brand { width: 5.25rem; }
+  .btn { min-height: 48px; padding: 0 1.25rem; }
+  .section, .band-dark { padding-block: 3rem; }
+  .home-intro { padding-block: 3rem 2.5rem; }
+  .statement { font-size: 1.625rem; }
+  .intro-top { gap: 1.25rem; }
+  .parts-row { gap: 0; margin-top: 2rem; }
+  .parts-row li { border-top-width: 1px; padding-block: .9rem; }
+  .parts-row p { margin-top: .25rem; }
+  .award-list { margin-block: 1.25rem .5rem; }
+  .award-list li { grid-template-columns: 3.25rem minmax(0, 1fr); padding-block: .8rem; }
+  .award-list li:nth-child(n+5) { display: none; }
+  .achievements { gap: 1.5rem; }
+  .join { min-height: 26rem; }
+  .join::before { background: linear-gradient(0deg, rgb(18 18 18 / 88%) 0%, rgb(18 18 18 / 55%) 60%, rgb(18 18 18 / 25%) 100%); }
+  .section-head { margin-bottom: 1rem; }
+  .page-head { padding-block: 2rem 1.25rem; }
+  .page-head h1 { font-size: 1.875rem; }
+  .page-lead { margin-top: .6rem; }
+  .tabs { margin-top: 1.25rem; }
+  .tabs-track a, .segmented > * { min-height: 44px; padding: 0 .9rem; }
+  .segmented { margin-bottom: 1.25rem; }
+  .detail-head { padding-block: 1rem .75rem; }
+  .back { margin-bottom: .25rem; }
+  .detail-head h1, .post-head h1 { font-size: 1.625rem; }
+  .page-body, .detail-body, .post-foot { padding-bottom: 3.5rem; }
+  .block { margin-top: 3rem; }
+  .block > h2 { margin-bottom: 1.25rem; }
+  .prose h2 { margin-top: 2.25rem; }
+  .gallery { margin-top: 2rem; }
+  .feature-copy { padding: 1.25rem 1.25rem 1.5rem; }
+  .feature-copy h2, .feature-copy h3 { margin-bottom: .6rem; }
+
+  /* cards become rows: square thumbnail on the left, text on the right */
+  .cards-3, .cards-2, .cards-feature { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cards > .card { border-bottom: 1px solid var(--line); }
+  .cards > .card:first-child { border-top: 1px solid var(--line); }
+  .cards > .card > a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 1rem; }
+  .cards .card .card-media, .cards-feature .card:not(:first-child) .card-media { aspect-ratio: 1; border-radius: var(--radius-sm); }
+  .cards .card-media.video { aspect-ratio: 16 / 10; }
+  .cards .play { width: 36px; height: 36px; }
+  .cards .play .icon { width: 16px; height: 16px; margin-left: 2px; }
+  .card-body { padding-top: 0; }
+  .card-meta { margin-bottom: .15rem; font-size: .8125rem; }
+  .card-meta .place { display: none; }
+  .card-text { margin-top: .25rem; }
+  .card-link { margin-top: .35rem; }
+  /* the first home activity stays a large lead card */
+  .cards-feature > .card:first-child { border-top: 0; }
+  .cards-feature > .card:first-child > a { display: block; padding-top: 0; }
+  .cards-feature > .card:first-child .card-media { aspect-ratio: 16 / 10; border-radius: var(--radius); }
+  .cards-feature > .card:first-child .card-body { padding-top: .9rem; }
+
+  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .person { padding: 1rem; }
+  .person img { width: 4rem; height: 4rem; margin-bottom: .4rem; }
+  .platforms { gap: 2rem; }
+  .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem .75rem; }
+  .blog-cover { padding: 1.25rem; }
+  .year-block { padding-block: 1.5rem; gap: .5rem; }
+  .year { font-size: 1.75rem; }
+  .timeline li { padding-block: .75rem; }
+  .footer-top { padding-block: 2.5rem 1.75rem; }
+  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; }
+  .footer-links li:last-child { grid-column: 1 / -1; }
+  .footer-bottom { padding-block: 1.25rem 2rem; }
+  .signature { width: 10rem; }
+  .project-facts { grid-template-columns: 4.5rem minmax(0, 1fr); }
 }
