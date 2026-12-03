@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "group": "차량 플랫폼",
+      "title": "ERP42 Racing",
+      "purpose": "1/2 스케일 레이싱 대회에 출전하는 주력 자율주행 차량입니다. 연구실 지원을 받아 운용합니다.",
+      "photo": "/content/images/equipment/erp42-racing.webp",
+      "alt": "ERP42 Racing 차량의 옆모습"
+    },
+    {
+      "group": "차량 플랫폼",
+      "title": "ERP42",
+      "purpose": "인지·경로 계획·제어 기능을 검증하는 실험 플랫폼입니다. 대회 측 지원 장비입니다.",
+      "photo": "/content/images/equipment/erp42.webp",
+      "alt": "ERP42 차량의 센서 장착 구조를 설계한 3D 모델"
+    },
+    {
+      "group": "차량 플랫폼",
+      "title": "Henes T870",
+      "purpose": "1/5 스케일 대회와 교내 주행 시험에 쓰는 소형 차량입니다.",
+      "photo": "/content/images/equipment/henes-t870.webp",
+      "alt": "라바콘 코스에 놓인 Henes T870 차량"
+    },
+    {
+      "group": "센서",
+      "title": "Velodyne VLP-32",
+      "purpose": "3D LiDAR로 주변 물체까지의 거리와 위치를 측정합니다.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "Logitech C922 · C930",
+      "purpose": "카메라 각 2대로 라바콘, 차선, 표지판, 신호등을 인식합니다.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "u-blox C099-F9P · ArduSimple simpleRTK2B",
+      "purpose": "RTK GPS 수신기로 차량 위치를 센티미터 수준으로 추정합니다.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "STARF-107",
+      "purpose": "GPS 신호를 받는 안테나입니다.",
+      "photo": "",
+      "alt": ""
+    },
+    {
+      "group": "센서",
+      "title": "Xsens MTi-3",
+      "purpose": "AHRS로 차량의 자세와 방향을 측정합니다.",
+      "photo": "",
+      "alt": ""
+    }
+  ]
+}

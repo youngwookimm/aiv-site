@@ -6,3 +6,6 @@ __pycache__/
 # raw Instagram downloads: large and include videos; the site only needs assets/media and data/media.json
 /instagram-archive/
 /instagram-highlights/
+
+# converted photos (rebuilt from content/ when missing)
+/.cache/

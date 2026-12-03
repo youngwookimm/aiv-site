@@ -1,0 +1,562 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# AIV site admin page (Sveltia CMS). Docs: https://sveltiacms.app/docs
+# Only people with write access to the GitHub repository can sign in and save.
+# build.py adds site_url for the deployed address; locally the CMS uses its own origin.
+
+backend:
+  name: github
+  repo: youngwookimm/aiv-site # change to the organization repository when the site moves
+  branch: main
+  # Sign in with a personal access token for now. When an OAuth client is set up
+  # (Sveltia CMS Authenticator), add base_url and `oauth` here for a "GitHub로 로그인" button.
+  auth_methods: [token]
+  commit_messages:
+    create: '[관리자] {{collection}} 추가: {{slug}}'
+    update: '[관리자] {{collection}} 수정: {{slug}}'
+    delete: '[관리자] {{collection}} 삭제: {{slug}}'
+    uploadMedia: '[관리자] 파일 올림: {{path}}'
+    deleteMedia: '[관리자] 파일 삭제: {{path}}'
+
+app_title: AIV 홈페이지 관리
+
+logo:
+  src: ../assets/favicon.svg
+
+# Files uploaded outside a post (settings pages) go here.
+media_folder: content/images
+public_folder: /content/images
+
+media_libraries:
+  all:
+    # random names instead of IMG_1234.jpg or names that reveal people
+    filename_template: '{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+  default:
+    config:
+      max_file_size: 31457280 # 30 MB before conversion
+      slugify_filename: true
+      transformations:
+        # photos are shrunk and saved as WebP in the browser; location data (Exif) is removed
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2000
+          height: 2000
+
+slug:
+  encoding: ascii
+  clean_accents: true
+
+collections:
+  # ------------------------------------------------------------ posts
+  - name: activity
+    label: 활동 기록
+    label_singular: 활동 기록
+    description: 대회 출전, 행사, 외부 세미나처럼 동아리가 한 일을 기록합니다. 저장하면 1~2분 뒤 사이트의 '활동 > 활동 기록'에 올라갑니다.
+    icon: directions_car
+    folder: content/activity
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json-frontmatter
+    create: true
+    delete: true
+    slug:
+      template: '{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+      editable: false
+    summary: '{{date}} · {{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    thumbnail: [cover, photos.*]
+    preview_path: 'activity-{{slug}}.html'
+    fields:
+      - { name: title, label: 제목, widget: string, hint: '예) 2026 자율주행 로봇레이스 1차 대회' }
+      - { name: date, label: 시작일, widget: datetime, type: date }
+      - { name: end, label: 종료일, widget: datetime, type: date, required: false, hint: 하루짜리 일정이면 비워 두세요. }
+      - { name: place, label: 장소, widget: string, required: false, hint: '예) 충북대학교' }
+      - { name: summary, label: 한 줄 요약, widget: text, hint: 목록 카드와 글 맨 위에 보입니다. 한두 문장이면 충분합니다. }
+      - name: photos
+        label: 사진
+        widget: image
+        multiple: true
+        required: false
+        hint: 여러 장을 한 번에 끌어다 놓을 수 있습니다. 이 순서대로 글 아래 사진첩에 나옵니다. 사진은 자동으로 압축됩니다.
+      - { name: cover, label: 대표 사진, widget: image, required: false, hint: 목록 카드에 쓸 사진입니다. 비워 두면 첫 번째 사진을 씁니다. }
+      - name: body
+        label: 본문
+        widget: richtext
+        required: false
+        modes: [rich_text]
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: [image]
+        hint: 굵게, 소제목, 목록, 링크를 쓸 수 있습니다. 본문 중간에 사진을 넣으려면 사진을 끌어다 놓으세요.
+      - name: project
+        label: 관련 프로젝트
+        widget: relation
+        collection: projects
+        required: false
+        hint: 이 활동이 어느 프로젝트의 일부라면 고르세요. 글 아래에 프로젝트 링크가 붙습니다.
+      - name: instagram
+        label: 인스타그램 게시물 주소
+        widget: string
+        required: false
+        pattern: ['^$|^https://(www\.)?instagram\.com/', 'https://www.instagram.com/ 으로 시작하는 주소를 붙여 넣어 주세요.']
+
+  - name: projects
+    label: 프로젝트
+    label_singular: 프로젝트
+    description: 대회마다 풀어야 했던 문제, 팀이 구현한 기능, 시험 결과를 한 편으로 정리합니다. '대표 프로젝트'로 표시한 것이 홈 화면에 나옵니다.
+    icon: rocket_launch
+    folder: content/projects
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json-frontmatter
+    create: true
+    delete: true
+    slug:
+      template: 'project-{{uuid_shorter}}'
+      editable: [create]
+      hint: 주소에 들어갈 영문 이름입니다. 예) ev-racing
+      pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', '영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다.']
+    summary: '{{title}}'
+    sortable_fields:
+      fields: [order, title]
+      default: { field: order, direction: ascending }
+    thumbnail: cover
+    preview_path: 'project-{{slug}}.html'
+    fields:
+      - { name: title, label: 제목, widget: string, hint: '예) 1/2 스케일 레이싱 차량' }
+      - { name: competition, label: 대회, widget: string, required: false, hint: '예) 제5회 국제 대학생 EV 자율주행 경진대회 · 1/2 부문' }
+      - { name: period, label: 기간, widget: string, required: false, hint: '예) 2025.03 ~ 2025.07' }
+      - { name: vehicle, label: 차량, widget: string, required: false, hint: '예) ERP42 Racing (1/2 스케일)' }
+      - { name: result, label: 결과, widget: string, required: false, hint: '예) 1/2 부문 우승' }
+      - name: parts
+        label: 참여 파트
+        widget: select
+        multiple: true
+        required: false
+        options: [Perception, Localization, Planning, Control, HW]
+      - { name: summary, label: 한 줄 소개, widget: text, hint: 목록 카드와 글 맨 위에 보입니다. }
+      - { name: cover, label: 대표 사진, widget: image, required: false }
+      - { name: featured, label: 홈 화면 대표 프로젝트, widget: boolean, default: false, required: false, hint: 켜 둔 프로젝트 중 순서가 가장 앞선 것이 홈 화면에 나옵니다. }
+      - { name: order, label: 순서, widget: number, value_type: int, default: 100, required: false, hint: 작은 숫자가 먼저 나옵니다. }
+      - name: youtube
+        label: 유튜브 영상 주소
+        widget: string
+        required: false
+        hint: 주행 영상은 유튜브에 올리고 주소를 붙여 넣는 방법을 권합니다. 있으면 대표 사진 대신 영상이 나옵니다.
+        pattern: ['^$|^https://(www\.)?(youtube\.com|youtu\.be)/', 'https://www.youtube.com/ 또는 https://youtu.be/ 주소를 붙여 넣어 주세요.']
+      - name: video
+        label: 짧은 영상 파일 (mp4)
+        widget: file
+        required: false
+        accept: video/mp4
+        media_libraries:
+          default:
+            config:
+              max_file_size: 20971520
+        hint: 20MB 이하의 짧은 클립만 올려 주세요. 긴 영상은 유튜브 주소 칸을 쓰세요.
+      - { name: video_poster, label: 영상 첫 화면 사진, widget: image, required: false }
+      - name: body
+        label: 본문
+        widget: richtext
+        required: false
+        modes: [rich_text]
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: [image]
+        hint: '소제목(제목 2)으로 나누면 읽기 쉽습니다. 예) 대회 과제 → 팀이 만든 것 → 실차 검증 → 결과'
+      - { name: gallery, label: 사진 모음, widget: image, multiple: true, required: false, hint: 글 아래에 사진첩으로 나옵니다. }
+      - name: activities
+        label: 관련 활동 기록
+        widget: relation
+        collection: activity
+        multiple: true
+        required: false
+        display_fields: ['{{date}} {{title}}']
+        search_fields: [title]
+
+  - name: blog
+    label: 기술 블로그
+    label_singular: 기술 블로그 글
+    description: 부원들이 공부하고 실험한 내용을 글로 정리합니다. 코드나 대회 알고리즘 전체 대신 개념과 과정 위주로 써 주세요.
+    icon: article
+    folder: content/blog
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json-frontmatter
+    create: true
+    delete: true
+    slug:
+      template: 'post-{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+      editable: false
+    summary: '{{date}} · {{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    preview_path: '{{slug}}.html'
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: date, label: 날짜, widget: datetime, type: date }
+      - { name: author, label: 글쓴이, widget: string, required: false, default: AIV 기술 블로그, hint: 이름이나 파트명을 적어도 됩니다. }
+      - { name: part, label: 파트, widget: select, required: false, options: [Perception, Localization, Planning, Control, HW, 공통] }
+      - { name: summary, label: 한 줄 요약, widget: text }
+      - name: body
+        label: 본문
+        widget: richtext
+        modes: [rich_text]
+        buttons: [bold, italic, code, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: [image, code-block]
+        hint: 소제목(제목 2)은 오른쪽 목차에 자동으로 들어갑니다.
+      - { name: note, label: 글 끝 안내 문구, widget: string, required: false, hint: '예) 이 글은 개념 설명을 위한 예제입니다.' }
+      - { name: figure, label: 코드로 그린 그림, widget: hidden }
+
+  - name: seminars
+    label: 세미나 자료
+    label_singular: 세미나 자료
+    description: 정기 세미나 발표 자료를 올립니다. 슬라이드를 이미지로 저장해 순서대로 올리면 페이지 넘김 형태로 보입니다.
+    icon: co_present
+    folder: content/seminars
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json-frontmatter
+    create: true
+    delete: true
+    slug:
+      template: '{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+      editable: false
+    summary: '{{date}} · {{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    thumbnail: [cover, photos.*]
+    preview_path: 'seminar-{{slug}}.html'
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: date, label: 발표일, widget: datetime, type: date }
+      - { name: part, label: 파트, widget: select, required: false, options: [Perception, Localization, Planning, Control, HW, 공통] }
+      - { name: summary, label: 한 줄 요약, widget: text, required: false }
+      - { name: photos, label: 슬라이드 이미지, widget: image, multiple: true, hint: 슬라이드 순서대로 올려 주세요. }
+      - { name: cover, label: 대표 사진, widget: image, required: false, hint: 비워 두면 첫 슬라이드를 씁니다. }
+      - { name: body, label: 설명, widget: richtext, required: false, modes: [rich_text], buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list] }
+      - { name: instagram, label: 인스타그램 게시물 주소, widget: string, required: false }
+
+  - name: news
+    label: 동아리 소식
+    label_singular: 동아리 소식
+    description: 홈커밍, 졸업 축하처럼 대회 밖의 소식을 올립니다.
+    icon: campaign
+    folder: content/news
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json-frontmatter
+    create: true
+    delete: true
+    slug:
+      template: '{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+      editable: false
+    summary: '{{date}} · {{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    thumbnail: [cover, photos.*]
+    preview_path: 'news-{{slug}}.html'
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: date, label: 날짜, widget: datetime, type: date }
+      - { name: end, label: 종료일, widget: datetime, type: date, required: false }
+      - { name: place, label: 장소, widget: string, required: false }
+      - { name: summary, label: 한 줄 요약, widget: text, required: false }
+      - { name: photos, label: 사진, widget: image, multiple: true, required: false, hint: 여러 장을 한 번에 끌어다 놓을 수 있습니다. }
+      - { name: cover, label: 대표 사진, widget: image, required: false, hint: 비워 두면 첫 번째 사진을 씁니다. }
+      - name: body
+        label: 본문
+        widget: richtext
+        required: false
+        modes: [rich_text]
+        buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list, quote]
+        editor_components: [image]
+      - { name: instagram, label: 인스타그램 게시물 주소, widget: string, required: false }
+
+  - name: recruit
+    label: 모집 공고
+    label_singular: 모집 공고
+    description: 기수별 모집 공고 원문을 보관합니다. 첫 번째 사진이 포스터로 쓰입니다. 지금 모집 중인 일정은 '모집 안내'에서 바꿉니다.
+    icon: how_to_reg
+    folder: content/recruit
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    format: json-frontmatter
+    create: true
+    delete: true
+    slug:
+      template: '{{year}}{{month}}{{day}}-{{uuid_shorter}}'
+      editable: false
+    summary: '{{date}} · {{title}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    thumbnail: [cover, photos.*]
+    preview_path: 'recruit-{{slug}}.html'
+    fields:
+      - { name: title, label: 제목, widget: string, hint: '예) 6기 신입 부원 모집' }
+      - { name: date, label: 게시일, widget: datetime, type: date }
+      - { name: summary, label: 한 줄 요약, widget: text, required: false }
+      - { name: photos, label: 포스터와 사진, widget: image, multiple: true, required: false, hint: 첫 번째 사진이 포스터로 쓰입니다. 전화번호나 QR 코드는 가린 뒤 올려 주세요. }
+      - { name: cover, label: 대표 사진, widget: image, required: false }
+      - name: body
+        label: 공고 본문
+        widget: richtext
+        required: false
+        modes: [rich_text]
+        buttons: [bold, italic, link, heading-three, bulleted-list, numbered-list]
+        hint: 개인 연락처(전화번호)는 적지 말고 동아리 이메일이나 인스타그램으로 안내해 주세요.
+      - { name: instagram, label: 인스타그램 게시물 주소, widget: string, required: false }
+
+  - divider: true
+
+  # ------------------------------------------------- site-wide settings
+  - name: site
+    label: 사이트 정보
+    label_singular: 사이트 정보
+    description: 홈 화면 대문 사진, 모집 일정, 연혁처럼 사이트 곳곳에 쓰이는 정보입니다.
+    icon: tune
+    editor:
+      preview: false
+    files:
+      - name: recruitment
+        label: 모집 안내 (현재 모집)
+        file: content/settings/recruitment.json
+        fields:
+          - { name: title, label: 제목, widget: string, hint: '모집 메뉴 첫 화면 제목입니다. 예) 6기 신입 부원 모집' }
+          - name: post
+            label: 공고 원문
+            widget: relation
+            collection: recruit
+            required: false
+            hint: '"모집 공고"에 올린 글을 고르면 그 포스터가 함께 보입니다.'
+          - { name: start, label: 접수 시작일, widget: datetime, type: date }
+          - { name: end, label: 접수 마감일, widget: datetime, type: date }
+          - { name: eligibility, label: 모집 대상, widget: text, hint: 줄을 바꾸면 그대로 줄바꿈됩니다. }
+          - name: teams
+            label: 모집 파트
+            widget: select
+            multiple: true
+            options: [Perception, Localization, Planning, Control, HW]
+          - name: steps
+            label: 전형 일정
+            widget: list
+            collapsed: true
+            summary: '{{fields.title}} · {{fields.when}}'
+            fields:
+              - { name: title, label: 단계, widget: string, hint: '예) 서류 접수' }
+              - { name: when, label: 일정, widget: string, hint: '예) 10월 26일 ~ 11월 9일' }
+          - name: url
+            label: 지원서 링크
+            widget: string
+            required: false
+            hint: 구글 폼 주소입니다. 접수 기간이 끝나면 버튼이 자동으로 숨겨집니다.
+            pattern: ['^$|^https://', 'https:// 로 시작하는 주소를 넣어 주세요.']
+          - { name: next, label: 접수 기간 밖 안내 문구, widget: text, required: false, hint: 모집 기간이 아닐 때 보이는 문구입니다. }
+
+      - name: faq
+        label: 자주 묻는 질문
+        file: content/settings/faq.json
+        fields:
+          - name: items
+            label: 질문 목록
+            widget: list
+            collapsed: true
+            summary: '{{fields.question}}'
+            fields:
+              - { name: question, label: 질문, widget: string }
+              - { name: answer, label: 답변, widget: text }
+
+      - name: hero
+        label: 대문 사진 (홈 화면)
+        file: content/settings/hero.json
+        media_folder: /content/hero
+        public_folder: /content/hero
+        fields:
+          - name: slides
+            label: 사진
+            hint: 홈 화면 맨 위에서 위에서부터 순서대로 넘어갑니다. 가로 사진, 긴 변 2400px 이상의 선명한 원본을 권합니다. 첫 번째 사진은 카카오톡 링크 미리보기에도 쓰입니다.
+            widget: list
+            collapsed: true
+            min: 1
+            summary: '{{fields.alt}}'
+            thumbnail: image
+            fields:
+              - name: image
+                label: 사진
+                widget: image
+                media_libraries:
+                  default:
+                    config:
+                      transformations:
+                        raster_image: { format: webp, quality: 92, width: 3200, height: 3200 }
+              - { name: alt, label: 사진 설명, widget: string, hint: 화면을 읽어 주는 프로그램이 읽는 문장입니다. 사진 속 장면을 한 문장으로 적어 주세요. }
+              - { name: focus_x, label: 가로 중심 (%), widget: number, value_type: int, min: 0, max: 100, step: 5, default: 50, hint: '화면 비율에 맞춰 잘릴 때 꼭 남길 위치입니다. 0 왼쪽 · 50 가운데 · 100 오른쪽' }
+              - { name: focus_y, label: 세로 중심 (%), widget: number, value_type: int, min: 0, max: 100, step: 5, default: 50, hint: '0 위 · 50 가운데 · 100 아래. 휴대폰에서는 세로로 길게 잘립니다.' }
+
+      - name: press
+        label: 언론 보도·영상
+        file: content/settings/press.json
+        media_folder: /content/images/press
+        public_folder: /content/images/press
+        fields:
+          - name: articles
+            label: 기사
+            widget: list
+            collapsed: true
+            summary: '{{fields.date}} · {{fields.outlet}} · {{fields.title}}'
+            fields:
+              - { name: title, label: 기사 제목, widget: string }
+              - { name: outlet, label: 매체, widget: string, hint: '예) 이뉴스투데이' }
+              - { name: date, label: 날짜, widget: datetime, type: date }
+              - { name: url, label: 기사 주소, widget: string, pattern: ['^https://', 'https:// 로 시작하는 주소를 넣어 주세요.'] }
+              - { name: image, label: 썸네일, widget: image, required: false }
+          - name: videos
+            label: 영상
+            widget: list
+            collapsed: true
+            summary: '{{fields.date}} · {{fields.title}}'
+            fields:
+              - { name: title, label: 영상 제목, widget: string }
+              - { name: channel, label: 채널·프로그램, widget: string, required: false }
+              - { name: date, label: 날짜, widget: datetime, type: date }
+              - { name: url, label: 영상 주소, widget: string, pattern: ['^https://', 'https:// 로 시작하는 주소를 넣어 주세요.'] }
+              - { name: image, label: 썸네일, widget: image, required: false }
+
+      - name: history
+        label: 연혁
+        file: content/settings/history.json
+        fields:
+          - name: items
+            label: 연혁 항목
+            hint: 소개 > 연혁 페이지에 나옵니다. '수상'을 켠 항목은 홈 화면 수상 기록에 최근 순으로 5개까지 나옵니다.
+            widget: list
+            collapsed: true
+            add_to_top: true
+            summary: '{{fields.date}}{{fields.year}} · {{fields.title}}'
+            fields:
+              - { name: title, label: 내용, widget: string, hint: '예) 2025 자율주행 로봇레이스 2차 대회 1위' }
+              - { name: date, label: 날짜, widget: datetime, type: date, required: false }
+              - { name: end, label: 종료일, widget: datetime, type: date, required: false }
+              - { name: year, label: 연도만 아는 경우, widget: number, value_type: int, required: false, hint: 정확한 날짜를 모를 때만 적으세요. }
+              - { name: award, label: 수상, widget: boolean, default: false, required: false }
+              - name: post
+                label: 연결할 활동 기록
+                widget: relation
+                collection: activity
+                required: false
+                display_fields: ['{{date}} {{title}}']
+                search_fields: [title]
+              - { name: link, label: 다른 링크, widget: string, required: false, hint: 활동 기록이 아닌 페이지나 외부 주소를 연결할 때만 씁니다. }
+
+      - name: generations
+        label: 기수 소개
+        file: content/settings/generations.json
+        media_folder: /content/images/generations
+        public_folder: /content/images/generations
+        fields:
+          - name: items
+            label: 기수
+            hint: 활동 > 기수별 기록 페이지입니다.
+            widget: list
+            collapsed: true
+            add_to_top: true
+            summary: '{{fields.number}}기 · {{fields.year}}'
+            fields:
+              - { name: number, label: 기수, widget: number, value_type: int }
+              - { name: year, label: 연도, widget: number, value_type: int }
+              - { name: summary, label: 소개, widget: text }
+              - { name: photos, label: 사진, widget: image, multiple: true, required: false, hint: 이 기수의 사진첩에 더할 사진입니다. }
+              - { name: folder, label: 인스타그램 하이라이트 폴더, widget: hidden }
+
+      - name: equipment
+        label: 보유 장비
+        file: content/settings/equipment.json
+        media_folder: /content/images/equipment
+        public_folder: /content/images/equipment
+        fields:
+          - name: items
+            label: 장비
+            widget: list
+            collapsed: true
+            summary: '{{fields.group}} · {{fields.title}}'
+            fields:
+              - { name: group, label: 분류, widget: select, options: [차량 플랫폼, 센서, 컴퓨터, 기타] }
+              - { name: title, label: 이름, widget: string }
+              - { name: purpose, label: 설명, widget: text }
+              - { name: photo, label: 사진, widget: image, required: false, hint: 차량 플랫폼만 사진이 보입니다. }
+              - { name: alt, label: 사진 설명, widget: string, required: false }
+
+      - name: members
+        label: 부원·지도교수
+        file: content/settings/members.json
+        media_folder: /content/images/members
+        public_folder: /content/images/members
+        fields:
+          - name: items
+            label: 사람
+            hint: 공개해도 되는 정보만 적고, 본인에게 먼저 동의를 받아 주세요.
+            widget: list
+            collapsed: true
+            summary: '{{fields.name}} · {{fields.role}}'
+            fields:
+              - name: role
+                label: 구분
+                widget: select
+                options:
+                  - { label: 지도교수, value: advisor }
+                  - { label: 활동 부원, value: member }
+                  - { label: 졸업생, value: alumni }
+              - { name: name, label: 이름, widget: string }
+              - { name: generation, label: 기수, widget: string, required: false, hint: '예) 4기' }
+              - { name: part, label: 파트, widget: string, required: false }
+              - { name: department, label: 학과, widget: string, required: false }
+              - { name: interests, label: 관심 분야, widget: string, required: false }
+              - { name: bio, label: 소개, widget: text, required: false }
+              - { name: photo, label: 사진, widget: image, required: false, hint: 정사각형에 가까운 얼굴 사진을 권합니다. }
+
+      - name: events
+        label: 활동 일정
+        file: content/settings/events.json
+        fields:
+          - name: items
+            label: 일정
+            hint: 활동 > 활동 일정 달력에 더할 일정입니다. 연혁 중 날짜가 있는 항목은 자동으로 달력에 나옵니다.
+            widget: list
+            collapsed: true
+            add_to_top: true
+            summary: '{{fields.date}} · {{fields.title}}'
+            fields:
+              - { name: title, label: 일정, widget: string }
+              - { name: date, label: 날짜, widget: datetime, type: date }
+              - { name: end, label: 종료일, widget: datetime, type: date, required: false }
+              - { name: url, label: 링크, widget: string, required: false }
+
+      - name: seminar-files
+        label: 세미나 발표 파일 링크
+        file: content/settings/seminar-files.json
+        fields:
+          - name: items
+            label: 발표 파일
+            widget: list
+            collapsed: true
+            fields:
+              - { name: title, label: 제목, widget: string }
+              - { name: date, label: 날짜, widget: datetime, type: date, required: false }
+              - { name: url, label: 파일 주소, widget: string, hint: 구글 드라이브 공유 링크 등 }
+
+      - name: rules
+        label: 회칙
+        file: content/settings/rules.json
+        fields:
+          - { name: title, label: 문서 이름, widget: string, required: false, hint: '문서 주소를 넣으면 소개 > 회칙 페이지에 링크가 나옵니다. 예) AIV 회칙 (2027년 개정)' }
+          - { name: url, label: 문서 주소, widget: string, required: false }

@@ -1,0 +1,40 @@
+{
+  "slides": [
+    {
+      "image": "/content/hero/hero-car.webp",
+      "alt": "대회장에 선 AIV 1/2 스케일 자율주행 차량의 앞모습",
+      "focus_x": 50,
+      "focus_y": 55
+    },
+    {
+      "image": "/content/hero/night-side.jpg",
+      "alt": "야간 시험 중 AIV 1/2 스케일 차량 위에서 노트북으로 작업하는 부원들",
+      "focus_x": 45,
+      "focus_y": 65
+    },
+    {
+      "image": "/content/hero/DXvoxP-E8nM.jpg",
+      "alt": "제5회 국제 대학생 EV 자율주행 경진대회 부스 앞에 모인 AIV 부원들",
+      "focus_x": 50,
+      "focus_y": 50
+    },
+    {
+      "image": "/content/hero/DQrHg4gEydV.jpg",
+      "alt": "1/2 Advanced Autonomous Robot Race 현수막 앞의 AIV 차량과 팀",
+      "focus_x": 45,
+      "focus_y": 62
+    },
+    {
+      "image": "/content/hero/cone-course-night.jpg",
+      "alt": "캠퍼스 건물 앞 야간 콘 코스에서 주행 시험을 준비하는 AIV 부원들",
+      "focus_x": 62,
+      "focus_y": 50
+    },
+    {
+      "image": "/content/hero/Ddx6fJXE7a_.jpg",
+      "alt": "AIV Homecoming 2026에 모인 1기부터 4기까지의 부원들",
+      "focus_x": 50,
+      "focus_y": 50
+    }
+  ]
+}

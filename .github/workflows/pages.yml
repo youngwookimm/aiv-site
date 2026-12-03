@@ -22,6 +22,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Pillow (photo conversion)
+        run: python -m pip install --quiet pillow
+      # converted photos are reused between runs; keys change whenever content/ changes
+      - uses: actions/cache@v4
+        with:
+          path: .cache/media
+          key: media-${{ hashFiles('content/**', 'sitegen/images.py') }}
+          restore-keys: media-
       - id: pages
         uses: actions/configure-pages@v5
       - name: Test

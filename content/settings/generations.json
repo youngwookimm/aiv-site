@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "number": 4,
+      "folder": "AIV-4",
+      "year": 2026,
+      "summary": "4기의 첫 세미나부터 제5회 국제 대학생 EV 자율주행 경진대회, AIV Homecoming 2026까지의 기록입니다."
+    },
+    {
+      "number": 3,
+      "folder": "AIV-3",
+      "year": 2025,
+      "summary": "정기 세미나, 자율주행 해커톤, 로봇레이스, 모빌리티 레이싱 대회까지 3기가 남긴 기록입니다."
+    },
+    {
+      "number": 2,
+      "folder": "AIV-2",
+      "year": 2024,
+      "summary": "겨울방학 세미나와 HL FMA 대상, MathWorks 세미나, 3기 모집까지 2기의 한 해입니다."
+    },
+    {
+      "number": 1,
+      "folder": "AIV-1",
+      "year": 2023,
+      "summary": "동아리를 처음 열며 부원을 모집하던 1기의 기록입니다."
+    }
+  ]
+}
