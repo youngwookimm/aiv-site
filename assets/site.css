@@ -805,8 +805,9 @@ dialog.sheet form { margin-top: 1.75rem; }
   .cards-3, .cards-2, .cards-feature { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cards > .card { border-bottom: 1px solid var(--line); }
   .cards > .card:first-child { border-top: 1px solid var(--line); }
-  .cards > .card > a { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 1rem; }
-  .cards .card .card-media, .cards-feature .card:not(:first-child) .card-media { aspect-ratio: 1; border-radius: var(--radius-sm); }
+  .cards > .card > a { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; align-items: start; padding-block: 1rem; }
+  /* 4:3 matches most club photos, so thumbnails lose less of the picture than a square crop */
+  .cards .card .card-media, .cards-feature .card:not(:first-child) .card-media { aspect-ratio: 4 / 3; border-radius: var(--radius-sm); }
   .cards .card-media.video { aspect-ratio: 16 / 10; }
   .cards .play { width: 36px; height: 36px; }
   .cards .play .icon { width: 16px; height: 16px; margin-left: 2px; }

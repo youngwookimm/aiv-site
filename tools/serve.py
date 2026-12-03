@@ -12,14 +12,13 @@
 import functools
 import http.server
 import socketserver
+import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-import build  # noqa: E402
 
 WATCH = [ROOT / "content", ROOT / "admin", ROOT / "assets", ROOT / "sitegen", ROOT / "build.py"]
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
@@ -37,12 +36,14 @@ def snapshot():
 
 
 def rebuild():
+    """Run build.py in a fresh process so changes to build.py and sitegen/ take effect too."""
     started = time.time()
-    try:
-        build.build(ROOT / "public")
+    result = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "build.py")], cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
+    if result.returncode == 0:
         print(f"[미리보기] 다시 만들었습니다 ({time.time() - started:.0f}초). 브라우저를 새로고침하세요.", flush=True)
-    except Exception as error:  # show the reason and keep serving the last good build
-        print(f"[미리보기] 빌드 실패: {error}", flush=True)
+    else:  # show the reason and keep serving the last good build
+        reason = (result.stderr.strip().splitlines() or ["알 수 없는 오류"])[-1]
+        print(f"[미리보기] 빌드 실패: {reason}", flush=True)
 
 
 def watch():
