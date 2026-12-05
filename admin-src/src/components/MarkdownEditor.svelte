@@ -88,4 +88,7 @@
   .md-editor :global(.milkdown .ProseMirror .milkdown-image-block .caption-input),
   .md-editor :global(.milkdown .ProseMirror .milkdown-image-block .caption) { font-size: 14px; color: var(--muted); text-align: center; }
   .md-editor :global(.milkdown .milkdown-block-handle) { z-index: 5; }
+  /* the slash menu fits above or below the line on any screen instead of running off the edge */
+  .md-editor :global(.milkdown .milkdown-slash-menu .menu-groups) { max-height: min(420px, 38vh); }
+  .md-editor :global(.milkdown .milkdown-slash-menu) { z-index: 30; }
 </style>

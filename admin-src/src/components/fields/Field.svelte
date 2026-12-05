@@ -18,6 +18,18 @@
   const ariaLabel = $derived(bare ? field.label : undefined)
   const options = $derived((field.options || []).map((option) => (typeof option === 'object' ? option : { label: option, value: option })))
 
+  // a property's text box grows with its text, like a Notion property
+  function grow(element, active) {
+    if (!active) return
+    const fit = () => {
+      element.style.height = 'auto'
+      element.style.height = element.scrollHeight + 2 + 'px'
+    }
+    requestAnimationFrame(fit)
+    element.addEventListener('input', fit)
+    return { destroy: () => element.removeEventListener('input', fit) }
+  }
+
   function toggle(option) {
     const list = Array.isArray(value) ? value : []
     onchange(list.includes(option) ? list.filter((item) => item !== option) : [...list, option])
@@ -43,7 +55,7 @@
     {:else}
       {#if !bare}<label class="field-label" for={id}>{field.label}{#if optional}<span class="optional">선택</span>{/if}</label>{/if}
       {#if field.widget === 'text'}
-        <textarea {id} class="textarea" aria-label={ariaLabel} placeholder={bare ? example : ''} rows={bare ? 2 : 3} value={value ?? ''} oninput={(event) => onchange(event.currentTarget.value)}></textarea>
+        <textarea {id} class="textarea" class:grow={bare} use:grow={bare} aria-label={ariaLabel} placeholder={bare ? example || field.hint || field.label : ''} rows={bare ? 1 : 3} value={value ?? ''} oninput={(event) => onchange(event.currentTarget.value)}></textarea>
       {:else if field.widget === 'datetime'}
         <input {id} class="input date" aria-label={ariaLabel} type="date" value={value ? String(value).slice(0, 10) : ''} oninput={(event) => onchange(event.currentTarget.value)} />
       {:else if field.widget === 'number'}
@@ -89,4 +101,5 @@
   .group legend { padding: 0 .35rem; font-weight: 700; color: var(--ink); font-size: 13px; }
   .date { width: 11rem; }
   .number { width: 8rem; }
+  .textarea.grow { resize: none; overflow: hidden; min-height: 2.25rem; }
 </style>

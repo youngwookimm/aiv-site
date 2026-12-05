@@ -600,7 +600,7 @@ collections:
               - { name: department, label: 학과, widget: string, required: false }
               - { name: interests, label: 관심 분야, widget: string, required: false }
               - { name: bio, label: 소개, widget: text, required: false }
-              - { name: photo, label: 사진, widget: image, required: false, hint: 정사각형에 가까운 얼굴 사진을 권합니다., choose_url: false }
+              - { name: photo, label: 사진, widget: image, required: false, hint: 3:4 세로 인물 사진(증명사진 비율)을 권합니다. 얼굴이 위쪽에 오도록 맞춰 보입니다., choose_url: false }
 
       - name: events
         label: 활동 일정

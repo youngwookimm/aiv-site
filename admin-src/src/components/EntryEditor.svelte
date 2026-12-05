@@ -9,7 +9,7 @@
   import { onDestroy } from 'svelte'
   import { app, navigate, pendingSaves, previewURL, toast } from '../lib/app.svelte.js'
   import { entryPage, entryPath } from '../lib/schema.js'
-  import { debounce, shortId, today } from '../lib/util.js'
+  import { debounce, serializeEntry, shortId, today } from '../lib/util.js'
   import { imagePath } from '../lib/uploads.js'
 
   let { collectionName, slug: initialSlug } = $props()
@@ -26,10 +26,10 @@
   let loaded = $state(false)
   let missing = $state(false)
   let confirmDelete = $state(false)
-  let menu = $state(false)
   let showMore = $state(false)
   let editorKey = $state(0)
-  let written = ''
+  let written = '' // the post as this editor last saved it (same form as the file, LF)
+  const snapshotText = () => serializeEntry($state.snapshot(meta), body)
 
   const fields = collection.fields
   const byName = Object.fromEntries(fields.map((field) => [field.name, field]))
@@ -77,7 +77,7 @@
     }
     meta = entry.meta
     body = entry.body
-    written = JSON.stringify([meta, body])
+    written = serializeEntry(entry.meta, entry.body)
     loaded = true
   }
   load()
@@ -88,20 +88,21 @@
     if (!loaded || (isNew && !app.repo.exists(path))) return
     app.repo.entry(path).then((entry) => {
       if (!entry) return
-      const now = JSON.stringify([entry.meta, entry.body])
-      if (now !== written) {
-        written = now
-        meta = entry.meta
-        if (entry.body !== body) {
-          body = entry.body
-          editorKey++
-        }
+      // only a change made elsewhere (discarded or published) reloads; this editor's own saves,
+      // and text typed since then, are left alone so the caret stays where it is
+      const now = serializeEntry(entry.meta, entry.body)
+      if (now === written || now === snapshotText()) return
+      written = now
+      meta = entry.meta
+      if (entry.body !== body.replace(/\s+$/, '')) {
+        body = entry.body
+        editorKey++
       }
     })
   })
 
   const save = debounce(() => {
-    written = JSON.stringify([meta, body])
+    written = snapshotText()
     app.repo.setEntry(path, $state.snapshot(meta), body)
     // the address bar points at the real post from now on, so reloading keeps the draft
     if (isNew && location.hash.endsWith('/new')) history.replaceState(null, '', `#/c/${collection.name}/${encodeURIComponent(slug)}`)
@@ -162,15 +163,18 @@
   const published = $derived((void app.repo.rev, app.repo.files.has(path)))
   const context = $derived({ folder, isUnused })
 
+  function propIcon(field) {
+    const name = field.name
+    if (/location|place|venue/.test(name)) return 'pin'
+    if (/instagram|url|link|youtube/.test(name)) return 'link'
+    const byWidget = { datetime: 'calendar', relation: 'link', image: 'image', file: 'video', boolean: 'check', select: 'sliders', list: 'menu', number: 'hash' }
+    return byWidget[field.widget] || 'text'
+  }
+
   function onKey(event) {
     if (event.key !== 'Escape') return
     if (confirmDelete) confirmDelete = false
-    else if (menu) menu = false
   }
-  function outside(event) {
-    if (menu && !event.target.closest?.('.menu-wrap')) menu = false
-  }
-
   // grow the title box with its text (field-sizing is not in every browser yet)
   function autosize(element) {
     const fit = () => {
@@ -192,7 +196,7 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} onclick={outside} />
+<svelte:window onkeydown={onKey} />
 
 <header class="toolbar">
   <a class="btn ghost back" href={`#/c/${collection.name}`}><Icon name="back" /> {collection.label}</a>
@@ -201,14 +205,7 @@
   {#if published && collection.preview_path}
     <button class="btn ghost" onclick={() => navigate(`#/?page=${entryPage(collection, slug)}`)}><Icon name="eye" /> 페이지에서 보기</button>
   {/if}
-  <div class="menu-wrap">
-    <button class="icon-btn" aria-label="더 보기" aria-expanded={menu} onclick={() => (menu = !menu)}><Icon name="dots" /></button>
-    {#if menu}
-      <div class="menu" role="menu">
-        <button role="menuitem" class="danger-item" onclick={() => { menu = false; confirmDelete = true }}><Icon name="trash" size={14} /> 이 글 지우기</button>
-      </div>
-    {/if}
-  </div>
+  <button class="btn ghost delete-btn" title="이 글 지우기" onclick={() => (confirmDelete = true)}><Icon name="trash" size={15} /> <span>지우기</span></button>
   <PublishButton />
 </header>
 
@@ -254,13 +251,17 @@
 
       <dl class="props">
         {#each mainProps as field (field.name)}
-          <dt title={field.hint || ''}>{field.label}</dt>
-          <dd><Field {field} value={meta[field.name]} onchange={(value) => set(field.name, value)} {context} bare /></dd>
+          <div class="prop">
+            <dt title={field.hint || ''}><Icon name={propIcon(field)} size={14} /> {field.label}</dt>
+            <dd><Field {field} value={meta[field.name]} onchange={(value) => set(field.name, value)} {context} bare /></dd>
+          </div>
         {/each}
         {#if showMore}
           {#each moreProps as field (field.name)}
-            <dt title={field.hint || ''}>{field.label}</dt>
-            <dd><Field {field} value={meta[field.name]} onchange={(value) => set(field.name, value)} {context} bare /></dd>
+            <div class="prop">
+              <dt title={field.hint || ''}><Icon name={propIcon(field)} size={14} /> {field.label}</dt>
+              <dd><Field {field} value={meta[field.name]} onchange={(value) => set(field.name, value)} {context} bare /></dd>
+            </div>
           {/each}
         {/if}
       </dl>
@@ -318,11 +319,7 @@
   .toolbar { display: flex; align-items: center; gap: .5rem; height: 3.5rem; padding: 0 1rem; border-bottom: 1px solid var(--line); background: var(--surface); flex-shrink: 0; }
   .back { padding-left: .4rem; }
   .status { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .menu-wrap { position: relative; }
-  .menu { position: absolute; right: 0; top: calc(100% + .3rem); min-width: 11rem; padding: .3rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-pop); z-index: 20; }
-  .menu button { display: flex; align-items: center; gap: .5rem; width: 100%; padding: .5rem .6rem; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 13px; }
-  .menu button:hover { background: var(--hover); }
-  .danger-item { color: var(--danger); }
+  .delete-btn:hover { color: var(--danger); }
   .danger-fill { background: var(--danger) !important; border-color: var(--danger) !important; }
   .scroll { flex: 1; overflow-y: auto; background: var(--surface); }
   .sheet { width: min(46rem, 100%); margin: 0 auto; padding: 2rem 1.5rem 8rem; }
@@ -348,11 +345,14 @@
   }
   .title:focus { outline: none; }
   .title::placeholder { color: var(--line-strong); }
-  .props { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .35rem 1rem; align-items: start; margin: 0; }
-  .props dt { padding-top: .5rem; color: var(--muted); font-size: 13px; cursor: default; }
+  .props { display: grid; gap: .1rem; margin: 0 -.5rem; }
+  .prop { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 0 .75rem; align-items: start; padding: 0 .5rem; border-radius: var(--radius-sm); transition: background-color 120ms var(--ease); }
+  .prop:hover, .prop:focus-within { background: var(--bg); }
+  .props dt { display: flex; align-items: center; gap: .45rem; padding-top: .55rem; color: var(--muted); font-size: 13px; cursor: default; }
+  .props dt :global(.icon) { color: var(--faint); flex-shrink: 0; }
   .props dd { margin: 0; min-width: 0; }
   .props :global(.input), .props :global(.textarea) { border-color: transparent; background: transparent; }
-  .props :global(.input:hover), .props :global(.textarea:hover) { background: var(--bg); }
+  .props :global(.input:hover), .props :global(.textarea:hover) { background: transparent; }
   .props :global(.input:focus), .props :global(.textarea:focus) { background: var(--surface); border-color: var(--focus); }
   .props :global(.switch) { min-height: 2.25rem; }
   .props :global(.chips) { padding-top: .2rem; }
@@ -365,10 +365,11 @@
   .album h2 { font-size: 17px; }
   @media (max-width: 52rem) {
     .toolbar { padding-left: 3rem; }
+    .delete-btn span { display: none; }
     .status { display: none; }
     .sheet { padding: 1.25rem 1rem 6rem; }
     .title { font-size: 26px; }
-    .props { grid-template-columns: 1fr; gap: .1rem; }
+    .prop { grid-template-columns: 1fr; }
     .props dt { padding-top: .6rem; }
   }
 </style>

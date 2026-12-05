@@ -85,6 +85,11 @@
 
   function closeOnEscape(event) {
     if (open && event.key === 'Escape' && !busy) open = false
+    // Ctrl+S / Cmd+S opens the save dialog instead of the browser's "save page"
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') {
+      event.preventDefault()
+      if (!open && changes.length) openDialog()
+    }
   }
 
   async function waitForSite(result) {

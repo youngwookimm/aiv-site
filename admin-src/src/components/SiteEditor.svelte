@@ -60,6 +60,8 @@
       current = page
       src = siteRoot + page
       loading = true
+      panel = null // a panel belongs to the page it was opened on
+      popover = null
     }
   })
 
@@ -134,6 +136,8 @@
   function onFrameLoad() {
     cleanup()
     loading = false
+    panel = null // links inside the page change pages too
+    popover = null
     let doc
     try {
       doc = frame.contentDocument
@@ -167,9 +171,20 @@
 
     const win = frame.contentWindow
     const over = (event) => hover(doc, event.target)
-    const scroll = () => hideBox(doc)
+    const scroll = () => {
+      const active = doc.querySelector('[data-edit][contenteditable]')
+      if (active) placeHint(doc, active)
+      else hideBox(doc)
+    }
     const click = (event) => onClick(doc, event)
     const key = (event) => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 's') {
+        // Ctrl+S inside the page: keep what is being typed, then open the save dialog
+        event.preventDefault()
+        doc.querySelector('[data-edit][contenteditable]')?.blur()
+        setTimeout(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true })), 250)
+        return
+      }
       if (event.key === 'Escape' && !doc.querySelector('[contenteditable]')) {
         panel = null
         popover = null
@@ -197,7 +212,8 @@
   }
 
   function hover(doc, target) {
-    if (!editing || doc.querySelector('[contenteditable]')) return hideBox(doc)
+    if (doc.querySelector('[contenteditable]')) return // the typing hint stays put
+    if (!editing) return hideBox(doc)
     const element = target.closest?.('[data-edit]')
     if (!element) return hideBox(doc)
     const box = doc.querySelector('.aiv-box')
@@ -208,6 +224,17 @@
     const above = rect.top > 30
     Object.assign(label.style, { top: `${above ? rect.top - 28 : rect.bottom + 6}px`, left: `${Math.max(4, rect.left - 4)}px` })
     box.hidden = false
+    label.hidden = false
+  }
+
+  // "Enter 확정 · Esc 취소" next to the text being typed
+  function placeHint(doc, element, text) {
+    const label = doc.querySelector('.aiv-label')
+    if (!label) return
+    if (text) label.textContent = text
+    const rect = element.getBoundingClientRect()
+    const above = rect.top > 34
+    Object.assign(label.style, { top: `${above ? rect.top - 32 : rect.bottom + 8}px`, left: `${Math.max(4, rect.left - 4)}px` })
     label.hidden = false
   }
 
@@ -238,8 +265,9 @@
       return
     }
     const kind = kindOf(element)
-    // buttons and links inside a photo or list area keep working (slider arrows, "더 보기")
-    if (control && control !== element && element.contains(control) && ['image', 'list', 'item', 'entry'].includes(kind)) {
+    // buttons and links inside a photo or list area keep working (slider arrows, "더 보기");
+    // a single item (a member card, a history row) opens its editor instead of the site's own dialog or link
+    if (control && control !== element && element.contains(control) && ['image', 'list', 'entry'].includes(kind)) {
       if (!(control.matches('a[href]') && (control.target === '_blank' || new URL(control.href).origin !== location.origin))) return
     }
     event.preventDefault()
@@ -270,19 +298,33 @@
     hideBox(doc)
     panel = null
     const original = readText(element)
+    // a short heading in a wide block: the edit frame hugs the text instead of running to the edge
+    const savedStyle = element.getAttribute('style')
+    const computed = doc.defaultView.getComputedStyle(element)
+    if (computed.display === 'block') {
+      Object.assign(element.style, { width: 'fit-content', maxWidth: '100%', minWidth: '4ch', boxSizing: 'border-box' })
+      if (computed.textAlign === 'center') Object.assign(element.style, { marginLeft: 'auto', marginRight: 'auto' })
+      else if (computed.textAlign === 'right' || computed.textAlign === 'end') element.style.marginLeft = 'auto'
+    }
     element.contentEditable = 'plaintext-only'
     if (element.contentEditable !== 'plaintext-only') element.contentEditable = 'true'
     element.spellcheck = false
     element.focus()
+    placeHint(doc, element, multiline ? "Enter 확정 · Shift+Enter 줄바꿈 · Esc 취소" : "Enter 확정 · Esc 취소")
     // caret where the user clicked
     const selection = doc.getSelection()
     const range = doc.caretRangeFromPoint?.(event.clientX, event.clientY)
-    if (range) {
+    if (range && element.contains(range.startContainer)) {
       selection.removeAllRanges()
       selection.addRange(range)
     } else {
       const position = doc.caretPositionFromPoint?.(event.clientX, event.clientY)
-      if (position) selection.collapse(position.offsetNode, position.offset)
+      if (position && element.contains(position.offsetNode)) selection.collapse(position.offsetNode, position.offset)
+      else {
+        // clicked past the end of a heading that is now narrower
+        selection.selectAllChildren(element)
+        selection.collapseToEnd()
+      }
     }
 
     let done = false
@@ -292,6 +334,9 @@
       element.removeEventListener('keydown', keydown)
       element.removeEventListener('blur', blur)
       element.removeAttribute('contenteditable')
+      if (savedStyle == null) element.removeAttribute('style')
+      else element.setAttribute('style', savedStyle)
+      hideBox(doc)
       let value = readText(element)
       if (!multiline) value = value.replace(/\s*\n\s*/g, ' ')
       value = value.replace(/[ \t]+$/gm, '').trim()

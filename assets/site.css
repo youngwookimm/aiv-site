@@ -463,7 +463,8 @@ figcaption { margin-top: .7rem; color: var(--muted); font-size: var(--text-sm); 
   transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
 }
 .person:hover { border-color: var(--blue); box-shadow: 0 12px 28px -20px rgb(6 22 48 / 40%); }
-.person img { width: 5.5rem; height: 5.5rem; border-radius: 50%; object-fit: cover; background: var(--wash); margin-bottom: .6rem; }
+/* portrait (3:4, the ID-photo ratio); faces sit in the upper part of the frame */
+.person img { width: 6rem; height: auto; aspect-ratio: 3 / 4; border-radius: var(--radius); object-fit: cover; object-position: center 20%; background: var(--wash); margin-bottom: .6rem; }
 .person strong { color: var(--ink); }
 .person-meta { color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
 .person-meta span { display: block; }
@@ -829,7 +830,7 @@ dialog.sheet form { margin-top: 1.75rem; }
 
   .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
   .person { padding: 1rem; }
-  .person img { width: 4rem; height: 4rem; margin-bottom: .4rem; }
+  .person img { width: 4.5rem; margin-bottom: .4rem; }
   .platforms { gap: 2rem; }
   .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem .75rem; }
   .blog-cover { padding: 1.25rem; }

@@ -40,7 +40,8 @@ export function parseEntry(text) {
     } else if (char === '"') inString = true
     else if (char === '{') depth++
     else if (char === '}' && --depth === 0) {
-      return { meta: JSON.parse(source.slice(0, i + 1)), body: source.slice(i + 1).replace(/^\n+/, '').replace(/\s+$/, '') }
+      // CRLF files read the same as LF ones, so the editor never sees its own save as a change
+      return { meta: JSON.parse(source.slice(0, i + 1)), body: source.slice(i + 1).replace(/\r\n?/g, '\n').replace(/^\n+/, '').replace(/\s+$/, '') }
     }
   }
   throw new Error('글 머리말을 읽을 수 없습니다')

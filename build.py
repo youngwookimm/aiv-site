@@ -952,7 +952,7 @@ class SiteBuilder:
                 name = escape(person["name"])
                 details = (("generation", "기수"), ("part", "파트"), ("department", "학과"), ("interests", "관심 분야"), ("bio", "소개"))
                 photo = safe_url(ver(person["photo"]["src"] + "-s.webp") if person.get("photo") else "assets/profile.svg")
-                portrait = "" if role == "alumni" else f'<img loading="lazy" width="120" height="120" src="{photo}" alt="">'
+                portrait = "" if role == "alumni" else f'<img loading="lazy" width="120" height="160" src="{photo}" alt="">'
                 if generation is not None:  # the group heading already says 3기/4기: part and department on their own lines
                     summary = "".join(f"<span>{escape(str(person[key]))}</span>" for key in ("part", "department") if person.get(key))
                 else:

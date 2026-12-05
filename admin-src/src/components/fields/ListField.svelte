@@ -15,15 +15,21 @@
   // which items are expanded; the focused one starts open
   let open = $state(new Set(focusIndex >= 0 ? [focusIndex] : []))
   let container = $state()
+  let dragged = false
 
   $effect(() => {
     if (!container || single) return
     const sortable = Sortable.create(container, {
       animation: 160,
-      handle: '.grip',
+      handle: '.item-head', // the whole row: a click opens it, a drag moves it
       draggable: '.item',
       ghostClass: 'drag-ghost',
+      chosenClass: 'drag-chosen',
+      delayOnTouchOnly: true,
+      delay: 180,
+      onStart: () => (dragged = true),
       onEnd: (event) => {
+        setTimeout(() => (dragged = false)) // the click that ends a drag does not open the row
         if (event.oldIndex === event.newIndex) return
         event.from.removeChild(event.item)
         event.from.insertBefore(event.item, event.from.children[event.oldIndex] || null)
@@ -99,6 +105,7 @@
   }
 
   function toggle(index) {
+    if (dragged) return
     const next = new Set(open)
     next.has(index) ? next.delete(index) : next.add(index)
     open = next
@@ -156,12 +163,16 @@
   .list-field { display: grid; gap: .5rem; }
   .list-head { display: flex; align-items: center; gap: .5rem; }
   .count { font-size: 12.5px; }
-  .items { display: grid; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .items { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
   .items:empty { display: none; }
+  .item { min-width: 0; }
   .item + .item { border-top: 1px solid var(--line); }
   .item.focused:not(.open) { background: var(--accent-soft); }
-  .item-head { display: flex; align-items: center; }
-  .grip { display: grid; place-items: center; width: 1.75rem; align-self: stretch; color: var(--faint); cursor: grab; }
+  .item-head { display: flex; align-items: center; min-width: 0; cursor: grab; }
+  .item-head:hover { background: var(--hover); }
+  .item-head:hover .grip { color: var(--muted); }
+  .grip { display: grid; place-items: center; width: 2rem; align-self: stretch; color: var(--faint); }
+  .item:global(.drag-chosen) { box-shadow: inset 0 0 0 2px var(--focus); }
   .item-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem .6rem 0; border: 0; background: none; text-align: left; color: var(--ink); }
   .item-toggle:hover .item-title { color: var(--accent); }
   .item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
