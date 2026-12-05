@@ -940,18 +940,23 @@ class SiteBuilder:
         )
         page("history", "연혁", page_head("연혁", "about", "history") + wrap(f'<div class="history">{timeline}</div>'), section="about")
 
-        def member_group(role):
+        def member_group(role, generation=None):
             people = [person for person in data["members"] if person["role"] == role]
+            if generation is not None:
+                people = [person for person in people if text(person.get("generation")) == generation]
             if not people:
                 return empty("공개된 프로필이 없습니다.")
             cards = []
-            for index, person in enumerate(people):
-                identifier = f"{role}-{index}"
+            for person in people:
+                identifier = f"{role}-{data['members'].index(person)}"
                 name = escape(person["name"])
                 details = (("generation", "기수"), ("part", "파트"), ("department", "학과"), ("interests", "관심 분야"), ("bio", "소개"))
                 photo = safe_url(ver(person["photo"]["src"] + "-s.webp") if person.get("photo") else "assets/profile.svg")
                 portrait = "" if role == "alumni" else f'<img loading="lazy" width="120" height="120" src="{photo}" alt="">'
-                summary = escape(" · ".join(str(person[key]) for key, _ in details[:3] if person.get(key)))
+                if generation is not None:  # the group heading already says 3기/4기: part and department on their own lines
+                    summary = "".join(f"<span>{escape(str(person[key]))}</span>" for key in ("part", "department") if person.get(key))
+                else:
+                    summary = escape(" · ".join(str(person[key]) for key, _ in details[:3] if person.get(key)))
                 title = " 교수" if role == "advisor" else ""
                 meta = f'<span class="person-meta">{summary}</span>' if summary and role != "alumni" else ""
                 fields = "".join(f"<dt>{label}</dt><dd>{escape(str(person[key]))}</dd>" for key, label in details if person.get(key))
@@ -968,8 +973,21 @@ class SiteBuilder:
                 </li>""")
             return f'<ul class="people{" alumni" if role == "alumni" else ""}">{"".join(cards)}</ul>'
 
+        def active_members():
+            """Active members, one list per generation (3기, 4기, ...) when generations are filled in."""
+            generations = sorted(
+                {text(person.get("generation")) for person in data["members"] if person["role"] == "member"},
+                key=lambda value: (not value, int(re.sub(r"\D", "", value) or 0)),
+            )
+            if not any(generations):
+                return member_group("member")
+            return "".join(
+                f'<h3 class="people-group">{escape(generation or "기수 미정")}</h3>{member_group("member", generation)}'
+                for generation in generations
+            )
+
         people = "".join(
-            f'<section class="block"><h2>{label}</h2>{member_group(role)}</section>'
+            f'<section class="block"><h2>{label}</h2>{active_members() if role == "member" else member_group(role)}</section>'
             for role, label in (("advisor", "지도교수"), ("member", "활동 부원"), ("alumni", "졸업생"))
         )
         page("people", "부원", page_head("부원", "about", "people") + wrap(people), section="about")

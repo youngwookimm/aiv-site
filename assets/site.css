@@ -446,9 +446,13 @@ figcaption { margin-top: .7rem; color: var(--muted); font-size: var(--text-sm); 
 
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1rem; list-style: none; }
 .people.alumni { display: flex; flex-wrap: wrap; }
+.people-group { margin: 2rem 0 1rem; color: var(--ink); }
+.people-group:first-of-type { margin-top: 0; }
 .person {
   width: 100%;
+  height: 100%;
   display: grid;
+  align-content: start;
   justify-items: start;
   gap: .35rem;
   padding: 1.5rem;
@@ -461,7 +465,8 @@ figcaption { margin-top: .7rem; color: var(--muted); font-size: var(--text-sm); 
 .person:hover { border-color: var(--blue); box-shadow: 0 12px 28px -20px rgb(6 22 48 / 40%); }
 .person img { width: 5.5rem; height: 5.5rem; border-radius: 50%; object-fit: cover; background: var(--wash); margin-bottom: .6rem; }
 .person strong { color: var(--ink); }
-.person-meta { color: var(--muted); font-size: var(--text-sm); }
+.person-meta { color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.person-meta span { display: block; }
 dialog.sheet { width: min(32rem, calc(100% - 2rem)); padding: clamp(1.5rem, 5vw, 2.5rem); border: 0; border-radius: var(--radius); color: var(--text); box-shadow: 0 30px 60px -30px rgb(6 22 48 / 50%); }
 dialog.sheet::backdrop { background: rgb(18 18 18 / 60%); }
 dialog.sheet h2 { margin-bottom: 1.25rem; }

@@ -23,9 +23,219 @@
     {
       "role": "member",
       "name": "김영우",
-      "generation": "",
-      "part": "",
+      "generation": "3기",
+      "part": "Control",
+      "department": "기계항공우주공학부 기계공학전공",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "곽수범",
+      "generation": "3기",
+      "part": "Perception",
+      "department": "컴퓨터공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "박소정",
+      "generation": "3기",
+      "part": "Localization",
+      "department": "AI로봇학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "서윤서",
+      "generation": "3기",
+      "part": "Planning",
+      "department": "지능기전공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "서지민",
+      "generation": "3기",
+      "part": "Localization",
+      "department": "기계항공우주공학부 기계공학전공",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "이지은",
+      "generation": "3기",
+      "part": "Perception",
+      "department": "지능기전공학부 스마트기기공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "차승현",
+      "generation": "3기",
+      "part": "Planning",
+      "department": "지능기전공학부 무인이동체공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "최정완",
+      "generation": "3기",
+      "part": "Perception",
+      "department": "AI로봇학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "황가연",
+      "generation": "3기",
+      "part": "Perception",
+      "department": "AI로봇학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "고은찬",
+      "generation": "4기",
+      "part": "Perception",
+      "department": "전자정보통신공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "김민지",
+      "generation": "4기",
+      "part": "Perception",
+      "department": "AI로봇학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "김범열",
+      "generation": "4기",
+      "part": "Planning",
+      "department": "지능기전공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "김서영",
+      "generation": "4기",
+      "part": "Planning",
+      "department": "AI로봇학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "김소희",
+      "generation": "4기",
+      "part": "Localization",
+      "department": "컴퓨터공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "김수연",
+      "generation": "4기",
+      "part": "Control",
       "department": "기계공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "김연수",
+      "generation": "4기",
+      "part": "Localization",
+      "department": "지능기전공학부 무인이동체공학전공",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "박시우",
+      "generation": "4기",
+      "part": "Perception",
+      "department": "사이버국방학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "박진형",
+      "generation": "4기",
+      "part": "Planning",
+      "department": "기계항공우주공학부 기계공학전공",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "손웅국",
+      "generation": "4기",
+      "part": "Perception",
+      "department": "지능기전공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "여승연",
+      "generation": "4기",
+      "part": "Localization",
+      "department": "컴퓨터공학과",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "최민기",
+      "generation": "4기",
+      "part": "Control",
+      "department": "지능기전공학부 스마트기기공학전공",
+      "interests": "",
+      "bio": "",
+      "photo": ""
+    },
+    {
+      "role": "member",
+      "name": "최민준",
+      "generation": "4기",
+      "part": "Perception",
+      "department": "지능기전공학부 무인이동체공학전공",
       "interests": "",
       "bio": "",
       "photo": ""
