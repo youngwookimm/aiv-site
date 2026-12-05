@@ -401,10 +401,10 @@ collections:
             label: 메뉴별 첫 문장
             widget: object
             fields:
-              - { name: projects, label: 프로젝트, widget: text }
-              - { name: generations, label: 기수 소개, widget: text }
-              - { name: videos, label: 영상, widget: text }
-              - { name: seminars, label: 세미나, widget: text }
+              - { name: projects, label: 프로젝트, widget: text, required: false }
+              - { name: generations, label: 기수 소개, widget: text, required: false }
+              - { name: videos, label: 영상, widget: text, required: false }
+              - { name: seminars, label: 세미나, widget: text, required: false }
       - name: recruitment
         label: 모집 안내 (현재 모집)
         file: content/settings/recruitment.json
@@ -496,7 +496,7 @@ collections:
               - { name: title, label: 기사 제목, widget: string }
               - { name: outlet, label: 매체, widget: string, hint: '예) 이뉴스투데이' }
               - { name: date, label: 날짜, widget: datetime, type: date }
-              - { name: url, label: 기사 주소, widget: string, pattern: ['^https://', 'https:// 로 시작하는 주소를 넣어 주세요.'] }
+              - { name: url, label: 기사 주소, widget: string, pattern: ['^https?://', 'http:// 또는 https:// 로 시작하는 주소를 넣어 주세요.'] }
               - { name: image, label: 썸네일, widget: image, required: false, choose_url: false }
           - name: videos
             label: 영상

@@ -84,6 +84,11 @@
       app.repo.getField(open.target).then((value) => {
         if (panel?.target === open.target && panel.value !== value) panel = { ...panel, value: value ?? '' }
       }).catch(() => {})
+      if (open.alt && document.activeElement?.id !== 'alt-input') { // never while it is being typed
+        app.repo.getField(`${open.target.split('#')[0]}#${open.alt.key}`).then((value) => {
+          if (panel?.target === open.target && panel.alt && panel.alt.value !== (value ?? '')) panel = { ...panel, alt: { ...panel.alt, value: value ?? '' } }
+        }).catch(() => {})
+      }
     }
   })
 

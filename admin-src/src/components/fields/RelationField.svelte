@@ -23,7 +23,7 @@
   const matches = $derived(
     entries
       .filter((entry) => !selected.includes(entry.slug))
-      .filter((entry) => !query || String(entry.meta.title).toLowerCase().includes(query.toLowerCase()))
+      .filter((entry) => !query.trim() || query.trim().toLowerCase().split(/\s+/).every((word) => `${entry.meta.title} ${entry.meta.date || ''} ${entry.slug}`.toLowerCase().includes(word)))
       .slice(0, 30),
   )
 
@@ -61,8 +61,10 @@
       <input class="input" placeholder={`${collection?.label || ''}에서 찾기`} bind:value={query}
         onfocus={() => { open = true; refresh() }} onblur={() => setTimeout(() => (open = false), 150)} />
     </div>
-    {#if open && matches.length}
-      <ul class="options" role="listbox">
+    {#if open && (matches.length || query.trim())}
+      <!-- mousedown on the list (its scrollbar too) keeps the picker open -->
+      <ul class="options" role="listbox" tabindex="-1" onmousedown={(event) => event.preventDefault()}>
+        {#if !matches.length}<li class="none">찾는 글이 없습니다.</li>{/if}
         {#each matches as entry (entry.slug)}
           <li><button type="button" role="option" aria-selected="false" onmousedown={(event) => event.preventDefault()} onclick={() => pick(entry.slug)}>{label(entry.slug)}</button></li>
         {/each}
@@ -82,4 +84,5 @@
   .options { list-style: none; margin: 0; padding: .25rem; max-height: 15rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-pop); }
   .options button { width: 100%; text-align: left; padding: .45rem .6rem; border: 0; border-radius: 4px; background: none; font-size: 13px; }
   .options button:hover { background: var(--hover); }
+  .none { padding: .45rem .6rem; color: var(--muted); font-size: 13px; }
 </style>

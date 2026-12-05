@@ -37,7 +37,7 @@
 </script>
 
 {#if field.widget === 'list'}
-  <ListField {field} {value} {onchange} {context} {focus} />
+  <ListField {field} {value} {onchange} {context} {focus} {bare} />
 {:else if field.widget === 'object'}
   <fieldset class="group">
     <legend>{field.label}</legend>

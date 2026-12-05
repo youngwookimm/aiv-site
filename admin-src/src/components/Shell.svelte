@@ -100,6 +100,11 @@
     <button class="icon-btn open-menu" aria-label="메뉴 열기" onclick={() => (menuOpen = true)}><Icon name="menu" /></button>
     {#if route.view === 'site'}
       <SiteEditor page={route.page} />
+    {:else if (route.view === 'list' || route.view === 'entry') && !schema.collections.some((item) => item.name === route.collection)}
+      <div class="not-found">
+        <p><strong>없는 메뉴입니다.</strong> 주소가 바뀌었거나 잘못 입력된 것 같습니다.</p>
+        <a class="btn" href="#/">페이지에서 바로 고치기로 가기</a>
+      </div>
     {:else if route.view === 'list'}
       {#key route.collection}<EntryList collectionName={route.collection} />{/key}
     {:else if route.view === 'entry'}
@@ -111,6 +116,8 @@
 </div>
 
 <style>
+  .not-found { margin: auto; display: grid; gap: .9rem; justify-items: center; padding: 2rem 1rem; text-align: center; color: var(--muted); }
+  .not-found strong { color: var(--ink); }
   .shell { display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); height: 100%; }
   .sidebar { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-right: 1px solid var(--line); }
   .brand { display: flex; align-items: center; gap: .55rem; height: 3.5rem; padding: 0 1rem; border-bottom: 1px solid var(--line); flex-shrink: 0; }

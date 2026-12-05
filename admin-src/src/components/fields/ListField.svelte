@@ -7,7 +7,7 @@
   import { fillTemplate } from '../../lib/util.js'
   import { imagePath } from '../../lib/uploads.js'
 
-  let { field, value, onchange, context = {}, focus = '' } = $props()
+  let { field, value, onchange, context = {}, focus = '', bare = false } = $props()
 
   const list = $derived(Array.isArray(value) ? value : [])
   const single = $derived(Boolean(field.field)) // list of plain values (e.g. strings)
@@ -16,10 +16,19 @@
   let open = $state(new Set(focusIndex >= 0 ? [focusIndex] : []))
   let container = $state()
   let dragged = false
+  // long lists (members, history) get a search box; dragging pauses while it filters
+  let query = $state('')
+  const filtering = $derived(query.trim() !== '')
+  function matches(item, index) {
+    const words = query.trim().toLowerCase().split(/\s+/)
+    const hay = (single ? String(item ?? '') : `${summary(item, index)} ${JSON.stringify(item ?? '')}`).toLowerCase()
+    return words.every((word) => hay.includes(word))
+  }
 
   $effect(() => {
     if (!container || single) return
     const sortable = Sortable.create(container, {
+      disabled: filtering,
       animation: 160,
       handle: '.item-head', // the whole row: a click opens it, a drag moves it
       draggable: '.item',
@@ -52,7 +61,14 @@
   function summary(item, index) {
     if (single) return String(item ?? '')
     if (field.summary) {
-      const text = fillTemplate(field.summary, item || {})
+      // a choice shows its label ("활동 부원"), not its stored value ("member")
+      const shown = { ...(item || {}) }
+      for (const sub of field.fields || []) {
+        if (sub.widget !== 'select' || shown[sub.name] == null) continue
+        const option = (sub.options || []).find((choice) => typeof choice === 'object' && choice.value === shown[sub.name])
+        if (option) shown[sub.name] = option.label
+      }
+      const text = fillTemplate(field.summary, shown)
       if (text) return text
     }
     const first = (field.fields || []).find((sub) => ['string', 'text'].includes(sub.widget || 'string'))
@@ -114,16 +130,24 @@
 
 <div class="list-field">
   <div class="list-head">
-    <span class="field-label">{field.label}</span>
+    {#if !bare}<span class="field-label">{field.label}</span>{/if}
     <span class="faint count">{list.length}개</span>
     <span class="spacer"></span>
     <button type="button" class="btn small" onclick={add} disabled={atMax}><Icon name="plus" size={14} /> 추가</button>
   </div>
   {#if field.hint}<p class="hint">{field.hint}</p>{/if}
+  {#if list.length >= 10}
+    <label class="search">
+      <Icon name="search" size={14} />
+      <input type="search" placeholder="{field.label}에서 찾기" bind:value={query} aria-label="{field.label}에서 찾기" />
+    </label>
+  {/if}
 
   <div class="items" bind:this={container}>
     {#each list as item, index (index)}
-      {#if single}
+      {#if filtering && !matches(item, index)}
+        <!-- hidden by the search box -->
+      {:else if single}
         <div class="item simple">
           <input class="input" value={item ?? ''} oninput={(event) => onchange(list.map((old, i) => (i === index ? event.currentTarget.value : old)))} />
           <button type="button" class="icon-btn" aria-label="위로" title="위로" onclick={() => move(index, -1)} disabled={index === 0}><Icon name="up" size={14} /></button>
@@ -156,6 +180,7 @@
       {/if}
     {/each}
   </div>
+  {#if filtering && !list.some((item, index) => matches(item, index))}<p class="empty muted">찾는 항목이 없습니다.</p>{/if}
   {#if !list.length}<p class="empty muted">아직 항목이 없습니다. "추가"를 눌러 시작하세요.</p>{/if}
 </div>
 
@@ -183,4 +208,7 @@
   .simple .input { border-color: transparent; }
   .simple .input:hover { border-color: var(--line); }
   .empty { font-size: 13px; padding: .5rem 0; }
+  .search { display: flex; align-items: center; gap: .45rem; height: 2.1rem; padding: 0 .65rem; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); color: var(--faint); }
+  .search:focus-within { border-color: var(--focus); }
+  .search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); font-size: 13px; }
 </style>

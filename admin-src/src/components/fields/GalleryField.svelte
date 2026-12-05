@@ -2,7 +2,7 @@
   import Sortable from 'sortablejs'
   import Icon from '../Icon.svelte'
   import { app, previewURL, toast } from '../../lib/app.svelte.js'
-  import { imagePath, uploadEntryImage, uploadSettingImage } from '../../lib/uploads.js'
+  import { imagePath, releaseUpload, uploadEntryImage, uploadSettingImage } from '../../lib/uploads.js'
 
   let { field = {}, value, onchange, context = {}, cover = '', oncover = null } = $props()
 
@@ -67,6 +67,7 @@
     // a photo only this gallery used is removed from the folder too
     const path = imagePath(name, context.folder)
     if (context.folder && path.startsWith(context.folder + '/') && context.isUnused?.(name)) app.repo.remove(path)
+    else if (!context.folder) releaseUpload(app.repo, name, context) // a settings page: drop a photo uploaded just now
   }
 </script>
 

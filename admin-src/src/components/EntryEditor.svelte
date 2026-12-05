@@ -200,12 +200,12 @@
 
 <header class="toolbar">
   <a class="btn ghost back" href={`#/c/${collection.name}`}><Icon name="back" /> {collection.label}</a>
-  <span class="status faint">{status}</span>
+  {#if !missing}<span class="status faint">{status}</span>{/if}
   <span class="spacer"></span>
   {#if published && collection.preview_path}
     <button class="btn ghost" onclick={() => navigate(`#/?page=${entryPage(collection, slug)}`)}><Icon name="eye" /> 페이지에서 보기</button>
   {/if}
-  <button class="btn ghost delete-btn" title="이 글 지우기" onclick={() => (confirmDelete = true)}><Icon name="trash" size={15} /> <span>지우기</span></button>
+  {#if !missing}<button class="btn ghost delete-btn" title="이 글 지우기" onclick={() => (confirmDelete = true)}><Icon name="trash" size={15} /> <span>지우기</span></button>{/if}
   <PublishButton />
 </header>
 
@@ -354,6 +354,10 @@
   .props :global(.input), .props :global(.textarea) { border-color: transparent; background: transparent; }
   .props :global(.input:hover), .props :global(.textarea:hover) { background: transparent; }
   .props :global(.input:focus), .props :global(.textarea:focus) { background: var(--surface); border-color: var(--focus); }
+  /* inside a list (related articles…) the boxes are a small form again, with visible borders */
+  .props :global(.list-field .input), .props :global(.list-field .textarea),
+  .props :global(.list-field .input:hover), .props :global(.list-field .textarea:hover) { border-color: var(--line-strong); background: var(--surface); }
+  .props :global(.list-field .input:focus), .props :global(.list-field .textarea:focus) { border-color: var(--focus); }
   .props :global(.switch) { min-height: 2.25rem; }
   .props :global(.chips) { padding-top: .2rem; }
   .more { display: inline-flex; align-items: center; gap: .35rem; margin: .5rem 0 0 -.5rem; padding: .3rem .5rem; border: 0; border-radius: var(--radius-sm); background: none; color: var(--faint); font-size: 12.5px; }

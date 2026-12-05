@@ -1,7 +1,7 @@
 <script>
   import Icon from './Icon.svelte'
   import { app, flushSaves, navigate, toast } from '../lib/app.svelte.js'
-  import { describePath, validate } from '../lib/schema.js'
+  import { describePath, mediaFolder, validate } from '../lib/schema.js'
   import { parseEntry } from '../lib/util.js'
   import { ConflictError, siteRoot } from '../lib/backend.js'
 
@@ -13,23 +13,58 @@
   const changes = $derived(app.repo.changes())
   const local = app.backend.kind === 'local'
 
+  // a photo uploaded from a settings page travels with that page's file: undoing one undoes both
+  function settingFileOf(path, changed) {
+    const folder = path.slice(0, path.lastIndexOf('/'))
+    const owners = app.schema.settings.filter((setting) => mediaFolder(setting) === folder)
+    const touched = owners.filter((setting) => changed.has(setting.file))
+    return touched.length === 1 ? touched[0].file : owners.length === 1 ? owners[0].file : null
+  }
+
   // group files by entry/settings so a post with 5 new photos shows as one change
   const groups = $derived.by(() => {
     const map = new Map()
+    const changed = new Set(changes.map((change) => change.path))
     for (const change of changes) {
-      const info = describePath(app.schema, change.path)
-      const key = info.collection ? `${info.collection.name}/${info.slug}` : change.path
+      let info = describePath(app.schema, change.path)
+      let key = info.collection ? `${info.collection.name}/${info.slug}` : change.path
+      if (!info.collection && !info.setting && change.binary) {
+        const owner = settingFileOf(change.path, changed)
+        if (owner) {
+          key = owner
+          info = describePath(app.schema, owner)
+        }
+      }
       if (!map.has(key)) map.set(key, { key, info, files: [], kind: 'modified' })
       const group = map.get(key)
       group.files.push(change)
-      if (change.path.endsWith('index.md') || !info.collection) group.kind = change.kind
+      if (change.path.endsWith('index.md') || change.path === key) group.kind = change.kind
     }
     return [...map.values()]
   })
 
+  // posts are listed by their title, not by their random address (a deleted post by its last title)
+  async function postTitle(group) {
+    const path = `${group.info.collection.folder}/${group.info.slug}/index.md`
+    try {
+      const entry = (await app.repo.entry(path)) ?? parseEntry((await app.repo.original(path)) || '')
+      return entry?.meta?.title?.trim() || ''
+    } catch {
+      return ''
+    }
+  }
+
+  let titles = $state({})
+  $effect(() => {
+    for (const group of groups) {
+      if (!group.info.collection || group.key in titles) continue
+      postTitle(group).then((text) => (titles = { ...titles, [group.key]: text }))
+    }
+  })
+
   function title(group) {
     const { info } = group
-    if (info.collection) return `${info.collection.label_singular || info.collection.label} · ${info.slug}`
+    if (info.collection) return `${info.collection.label_singular || info.collection.label} · ${titles[group.key] || info.slug}`
     return info.name
   }
 
@@ -39,12 +74,18 @@
 
   function defaultMessage() {
     if (!groups.length) return ''
-    const first = title(groups[0]).replace(/ · [\w-]+$/, '')
+    const first = title(groups[0])
     return `[관리자] ${first} ${kindLabel(groups[0].kind)}${groups.length > 1 ? ` 외 ${groups.length - 1}건` : ''}`
   }
 
   async function openDialog() {
     await flushSaves()
+    // titles as they are now (one may have changed since the dialog was last open), before the message is written
+    const fresh = {}
+    await Promise.all(groups.filter((group) => group.info.collection).map(async (group) => {
+      fresh[group.key] = await postTitle(group)
+    }))
+    titles = fresh
     message = defaultMessage()
     open = true
   }

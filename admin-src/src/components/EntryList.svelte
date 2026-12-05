@@ -23,7 +23,9 @@
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
     if (!words.length) return entries
     return entries.filter((entry) => {
-      const hay = `${entry.meta.title} ${entry.meta.summary || ''} ${entry.meta.place || ''} ${entry.meta.date || ''}`.toLowerCase()
+      const meta = entry.meta
+      const hay = [meta.title, meta.summary, meta.place, meta.location, meta.date, meta.part, meta.author, meta.competition, meta.vehicle, meta.result, entry.slug]
+        .filter(Boolean).join(' ').toLowerCase()
       return words.every((word) => hay.includes(word))
     })
   })
