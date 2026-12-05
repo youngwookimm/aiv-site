@@ -328,20 +328,45 @@ def detail_head(title, back_url, back_label, meta="", target=""):
 
 
 # ------------------------------------------------------------------ content
-def body_figure(entry, src, alt, caption):
-    """A photo placed inside a post body. Only files from this site are shown."""
+def body_photo(entry, src, warn=True):
+    """The photo a post body names, or None for outside links and missing files."""
     if urlsplit(src).scheme or src.startswith("//"):
-        return ""
+        return None
     path = src.lstrip("/") if src.startswith("/") else cms.entry_file(entry, src.removeprefix("./"), ROOT)
     try:
-        photo = IMAGES.photo(path)
+        return IMAGES.photo(path)
     except ValueError as error:
-        print(f"경고: {entry['file'].relative_to(ROOT)}: {error}")
+        if warn:
+            print(f"경고: {entry['file'].relative_to(ROOT)}: {error}")
+        return None
+
+
+def body_figure(entry, src, alt, caption, width=None, row=None):
+    """A photo placed inside a post body. Only files from this site are shown.
+
+    In a row of photos (row: the sources of all of them) each one takes a share of
+    the width: its own aspect ratio, which gives every photo the same height, or the
+    share set in the editor, in which case the photo is cropped to the height the row
+    would have had, so the row stays one clean band. A lone photo with a width is
+    that much of the column, centred."""
+    photo = body_photo(entry, src)
+    if not photo:
         return ""
     label = caption or alt
+    crop = ""
+    if row:
+        grow = width if width else photo["w"] / photo["h"]
+        layout = f' style="--grow: {grow:.4g}"'
+        if width:
+            others = [body_photo(entry, other, warn=False) for other in row]
+            total = sum(item["w"] / item["h"] for item in others if item)
+            crop = f' style="aspect-ratio: {width / 100 * total:.4g}"' if total else ""
+    else:
+        layout = f' style="--width: {width:.4g}%"' if width else ""
+    sizes = "(max-width: 48rem) 50vw, 23rem" if row else "(max-width: 48rem) 100vw, 46rem"
     return (
-        f'<figure class="media-frame"><a class="tile" href="{safe_url(ver(photo["src"] + ".webp"))}" data-gallery="body" '
-        f'data-w="{photo["w"]}" data-h="{photo["h"]}">{image(photo, alt, "(max-width: 48rem) 100vw, 46rem")}</a>'
+        f'<figure class="media-frame{" sized" if width and not row else ""}"{layout}><a class="tile{" crop" if crop else ""}"{crop} href="{safe_url(ver(photo["src"] + ".webp"))}" data-gallery="body" '
+        f'data-w="{photo["w"]}" data-h="{photo["h"]}">{image(photo, alt, sizes)}</a>'
         + (f"<figcaption>{escape(label)}</figcaption>" if label else "") + "</figure>"
     )
 
@@ -352,7 +377,9 @@ def editor_alt(alt):
 
 
 def render_body(entry, heading_ids=False):
-    return markdown.render(entry["body"], lambda src, alt, caption: body_figure(entry, src, editor_alt(alt), caption), heading_ids)
+    return markdown.render(
+        entry["body"], lambda src, alt, caption, **layout: body_figure(entry, src, editor_alt(alt), caption, **layout), heading_ids
+    )
 
 
 def entry_photo(entry, name):

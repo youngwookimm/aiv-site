@@ -1,7 +1,6 @@
 // Development build only: window.__aivRoundTrip() opens every post body in the
 // editor and reports the ones whose Markdown would change without any edit.
-import { Crepe } from '@milkdown/crepe'
-import { crepeOptions } from './crepe.js'
+import { makeCrepe } from './crepe.js'
 import { fromEditor, toEditor } from './md.js'
 import { app } from './app.svelte.js'
 import { slugsOf } from './entries.js'
@@ -11,7 +10,7 @@ async function roundTrip(markdown, allowCode) {
   const root = document.createElement('div')
   root.style.cssText = 'position:fixed;left:-9999px;top:0;width:600px'
   document.body.append(root)
-  const crepe = new Crepe({ root, defaultValue: toEditor(markdown), ...crepeOptions({ allowCode, upload: async () => '', proxyDomURL: (url) => url }) })
+  const crepe = makeCrepe({ root, defaultValue: toEditor(markdown), allowCode, upload: async () => '', proxyDomURL: (url) => url })
   await crepe.create()
   const out = fromEditor(crepe.getMarkdown())
   crepe.destroy()

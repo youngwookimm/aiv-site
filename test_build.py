@@ -80,6 +80,22 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'href="project-{entry["project"]}.html"', self.pages[f'{entry["kind"]}-{entry["code"]}'])
 
 
+    def test_photo_row_shares_keep_one_height(self):
+        # shares set by hand crop each photo to the height the row has without them
+        entry = next(item for item in cms.entries(build.ROOT, "activity") if item["body"] is not None)
+        folder = entry["dir"]
+        names = sorted(path.name for path in folder.glob("*.webp"))[:2]
+        if len(names) < 2:
+            self.skipTest("no post with two photos")
+        entry = dict(entry, body=f"![]({names[0]}){{width=70%}}\n![]({names[1]}){{width=30%}}")
+        html = build.render_body(entry)[0]
+        ratios = [float(value) for value in re.findall(r'class="tile crop" style="aspect-ratio: ([\d.]+)"', html)]
+        photos = [build.body_photo(entry, name) for name in names]
+        total = sum(photo["w"] / photo["h"] for photo in photos)
+        self.assertEqual(len(ratios), 2)
+        self.assertAlmostEqual(ratios[0] / ratios[1], 70 / 30, places=2)
+        self.assertAlmostEqual(ratios[0], 0.7 * total, places=2)
+
     def test_click_to_edit_targets_exist(self):
         # every data-edit on the site names a field the editor can find
         targets = set(re.findall(r'data-edit="([^"]+)"', self.html))
@@ -102,6 +118,15 @@ class MarkdownTest(unittest.TestCase):
         html = self.render('<script>alert(1)</script>\n\n<img src=x onerror="alert(1)">')
         self.assertNotIn("<script>", html)
         self.assertNotIn("<img", html)
+
+    def test_photo_rows(self):
+        layout = lambda src, alt, caption, **extra: f"[{src} {extra.get('width')} {bool(extra.get('row'))}]"
+        text = '![a](x.webp "c")\n![b](y.webp){width=40%}\n\n![solo](z.webp){width=60%}\n\n![full](q.webp)'
+        html = markdown.render(text, layout)[0]
+        # lines without a blank line between them are one row; a lone share of a row is split from what is left
+        self.assertIn('<div class="photo-row">[x.webp 60.0 True][y.webp 40.0 True]</div>', html)
+        self.assertIn("[z.webp 60.0 False]", html)
+        self.assertIn("[q.webp None False]", html)
 
     def test_only_safe_links(self):
         html = self.render("[a](javascript:alert(1)) [b](https://example.com) [c](activity.html)")

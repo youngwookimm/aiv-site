@@ -4,7 +4,9 @@ Everything is HTML-escaped. Only this subset becomes markup:
 headings (#..####), paragraphs (single line breaks become <br>), bulleted and
 numbered lists (one nesting level), block quotes, horizontal rules, fenced code,
 images on a line of their own (rendered by a callback so they get srcset and a
-caption), **bold**, _italic_, ~~strike~~, `code`, [links](https://...) and bare
+caption; image lines with no blank line between them form one row of photos, and
+"{width=40%}" after an image sets its share of the row, or the width of a lone photo),
+**bold**, _italic_, ~~strike~~, `code`, [links](https://...) and bare
 https:// links. Raw HTML is shown as text, except the <figure><img><figcaption>
 block the editor writes for captioned images, which is parsed, not passed through.
 """
@@ -17,7 +19,10 @@ BULLET = re.compile(r"^(\s*)([-*+])\s+(.*)$")
 NUMBER = re.compile(r"^(\s*)(\d{1,3})[.]\s+(.*)$")
 RULE = re.compile(r"^\s{0,3}(?:\*\s*){3,}$|^\s{0,3}(?:-\s*){3,}$|^\s{0,3}(?:_\s*){3,}$")
 FENCE = re.compile(r"^\s{0,3}(```+|~~~+)\s*([\w+-]*)\s*$")
-IMAGE_LINE = re.compile(r'^!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)$')
+IMAGE_LINE = re.compile(
+    r'^!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"([^"]*)")?\s*\)'
+    r'(?:\{\s*width\s*=\s*(\d{1,3}(?:\.\d+)?)%\s*\})?$'
+)
 FIGURE = re.compile(
     r'^<figure>\s*<img\s+src="([^"]+)"(?:\s+alt="([^"]*)")?(?:\s+title="([^"]*)")?\s*/?>\s*'
     r'(?:<figcaption>(.*?)</figcaption>\s*)?</figure>$',
@@ -119,6 +124,29 @@ def _list_html(lines):
     return "".join(html)
 
 
+def _width(value):
+    """A share in percent from "{width=40%}", kept between 10 and 100."""
+    return min(100.0, max(10.0, float(value))) if value else None
+
+
+def _photos(row, image):
+    """One photo (optionally narrower than the column) or a row of photos side by side."""
+    if len(row) == 1:
+        src, alt, caption, width = row[0].group(2), row[0].group(1), row[0].group(3) or "", _width(row[0].group(4))
+        return image(src, alt, caption, width=width) if width and width < 100 else image(src, alt, caption)
+    widths = [_width(match.group(4)) for match in row]
+    if any(widths) and not all(widths):  # written by hand with some shares missing: they split what is left
+        missing = widths.count(None)
+        rest = max(10.0, 100.0 - sum(width for width in widths if width)) / missing
+        widths = [width or rest for width in widths]
+    # every photo of the row is passed along so a share set by hand can be cropped to the row's one height
+    sources = [match.group(2) for match in row]
+    figures = "".join(
+        image(match.group(2), match.group(1), match.group(3) or "", width=width, row=sources) for match, width in zip(row, widths)
+    )
+    return f'<div class="photo-row">{figures}</div>'
+
+
 def render(text, image=None, heading_ids=False):
     """Return (html, headings). image(src, alt, caption) renders a figure; None skips images.
 
@@ -176,8 +204,12 @@ def render(text, image=None, heading_ids=False):
         picture = IMAGE_LINE.match(stripped)
         if picture:
             flush()
+            row = [picture]  # image lines that follow without a blank line sit in the same row
+            while index + 1 < len(lines) and IMAGE_LINE.match(lines[index + 1].strip()):
+                index += 1
+                row.append(IMAGE_LINE.match(lines[index].strip()))
             if image:
-                parts.append(image(picture.group(2), picture.group(1), picture.group(3) or ""))
+                parts.append(_photos(row, image))
             index += 1
             continue
         if stripped.startswith(">"):

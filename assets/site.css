@@ -395,6 +395,13 @@ time { font-variant-numeric: tabular-nums; }
 .chip-link:hover { border-color: var(--navy); }
 .media-frame { margin: 1rem 0 2rem; }
 .media-frame img, .media-frame video { width: 100%; border-radius: var(--radius); background: var(--char); }
+/* photos side by side in a post: each takes its share (--grow), so equal shares of aspect ratio give equal heights */
+.photo-row { display: flex; align-items: flex-start; gap: 10px; margin: 1rem 0 2rem; }
+.photo-row > .media-frame { flex: var(--grow, 1) 1 0; min-width: 0; margin: 0; }
+.photo-row .tile { margin-bottom: 0; }
+.photo-row .tile.crop img { height: 100%; object-fit: cover; }
+.photo-row figcaption { margin-top: .5rem; }
+.media-frame.sized { width: var(--width); margin-inline: auto; }
 .video-frame video { width: min(100%, 26rem); aspect-ratio: 9 / 16; max-height: 78svh; margin-inline: auto; }
 figcaption { margin-top: .7rem; color: var(--muted); font-size: var(--text-sm); }
 
@@ -711,6 +718,9 @@ dialog.sheet form { margin-top: 1.75rem; }
 }
 @media (max-width: 40rem) {
   .hero-copy p { font-size: var(--text-body); }
+  .photo-row { gap: 6px; }
+  .photo-row figcaption { font-size: .8125rem; }
+  .media-frame.sized { width: max(var(--width), 70%); }
   .parts-row, .part-grid { grid-template-columns: minmax(0, 1fr); }
   .timeline li, .schedule-list li, .event-list li { grid-template-columns: minmax(0, 1fr); }
   .spec-list { grid-template-columns: minmax(0, 1fr); }
