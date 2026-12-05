@@ -167,6 +167,7 @@
 
   async function publish() {
     await flushSaves()
+    app.repo.dropStrayUploads()
     await check()
     if (problems.length) return
     busy = true

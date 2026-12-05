@@ -203,7 +203,7 @@
   {#if !missing}<span class="status faint">{status}</span>{/if}
   <span class="spacer"></span>
   {#if published && collection.preview_path}
-    <button class="btn ghost" onclick={() => navigate(`#/?page=${entryPage(collection, slug)}`)}><Icon name="eye" /> 페이지에서 보기</button>
+    <button class="btn ghost view-btn" title="페이지에서 보기" onclick={() => navigate(`#/?page=${entryPage(collection, slug)}`)}><Icon name="eye" /> <span>페이지에서 보기</span></button>
   {/if}
   {#if !missing}<button class="btn ghost delete-btn" title="이 글 지우기" onclick={() => (confirmDelete = true)}><Icon name="trash" size={15} /> <span>지우기</span></button>{/if}
   <PublishButton />
@@ -375,5 +375,9 @@
     .title { font-size: 26px; }
     .prop { grid-template-columns: 1fr; }
     .props dt { padding-top: .6rem; }
+  }
+  @media (max-width: 30rem) {
+    /* a phone: the view button keeps only its icon so 저장 and its count fit */
+    .view-btn span { display: none; }
   }
 </style>

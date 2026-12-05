@@ -69,7 +69,7 @@
     </div>
     <span class="spacer"></span>
     {#if PAGES[settingKey]}
-      <button class="btn ghost" onclick={() => navigate(`#/?page=${PAGES[settingKey]}`)}><Icon name="eye" /> 페이지에서 보기</button>
+      <button class="btn ghost view-btn" title="페이지에서 보기" onclick={() => navigate(`#/?page=${PAGES[settingKey]}`)}><Icon name="eye" /> <span>페이지에서 보기</span></button>
     {/if}
     <PublishButton />
   </header>
@@ -94,4 +94,5 @@
   .lead { font-size: 13.5px; line-height: 1.6; }
   .missing { padding: 2rem; }
   @media (max-width: 52rem) { .toolbar { padding-left: 3rem; } }
+  @media (max-width: 30rem) { .view-btn span { display: none; } }
 </style>

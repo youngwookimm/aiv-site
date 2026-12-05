@@ -164,17 +164,33 @@ class PhotoRowView {
     this.dom = el('div', 'aiv-row', { 'data-type': NODE, contenteditable: 'false' })
     this.dom.aivRow = this
     this.captioning = new Set() // photos whose empty caption box was opened
+    this.dom.addEventListener('dragstart', (event) => event.preventDefault())
+    // captions refit and narrow photos move their tools below when the column changes width
+    this.resize = new ResizeObserver(() => this.fit())
+    this.resize.observe(this.dom)
     // photo files dropped on a row join it beside the photo they land on
+    const fileMarker = el('div', 'aiv-drop-marker')
+    const hideMarker = () => fileMarker.remove()
     this.dom.addEventListener('dragover', (event) => {
-      if (!event.dataTransfer?.types?.includes('Files') || !this.config.upload) return
+      if (!hasImageFiles(event.dataTransfer) || !this.config.upload) return
       event.preventDefault()
       this.dom.classList.add('file-over')
+      const figure = event.target instanceof Element ? event.target.closest('.aiv-photo') : null
+      if (!figure) return hideMarker()
+      const rect = figure.getBoundingClientRect()
+      const image = figure.querySelector('.aiv-frame').getBoundingClientRect()
+      const edge = event.clientX > rect.left + rect.width / 2 ? rect.right + 5 : rect.left - 5
+      Object.assign(fileMarker.style, { left: `${edge - 2}px`, top: `${image.top}px`, width: '4px', height: `${image.height}px` })
+      if (!fileMarker.isConnected) document.body.append(fileMarker)
     })
     this.dom.addEventListener('dragleave', (event) => {
-      if (!this.dom.contains(event.relatedTarget)) this.dom.classList.remove('file-over')
+      if (this.dom.contains(event.relatedTarget)) return
+      this.dom.classList.remove('file-over')
+      hideMarker()
     })
     this.dom.addEventListener('drop', (event) => {
       this.dom.classList.remove('file-over')
+      hideMarker()
       const files = [...(event.dataTransfer?.files || [])].filter((file) => /^image\//.test(file.type) || /\.hei[cf]$/i.test(file.name))
       if (!files.length || !this.config.upload) return
       event.preventDefault()
@@ -194,6 +210,17 @@ class PhotoRowView {
   }
 
   // ------------------------------------------------------------ drawing
+  fit() {
+    for (const figure of this.dom.querySelectorAll(':scope > .aiv-photo')) {
+      figure.classList.toggle('narrow', figure.getBoundingClientRect().width < 150)
+      const box = figure.querySelector('.aiv-caption')
+      if (box) {
+        box.style.height = 'auto'
+        box.style.height = box.scrollHeight + 'px'
+      }
+    }
+  }
+
   /** Size every photo for the given shares (percent, or null for none set by hand).
    * No shares: each photo grows with its aspect ratio, so all have one height.
    * Shares: each photo is cropped to the height the row has without them (as on the site). */
@@ -222,7 +249,7 @@ class PhotoRowView {
     this.dom.textContent = ''
     this.dom.classList.toggle('single', single)
     photos.forEach((photo, index) => {
-      const figure = el('figure', 'aiv-photo', { 'data-index': String(index) })
+      const figure = el('figure', 'aiv-photo' + (this.active === index ? ' active' : ''), { 'data-index': String(index) })
 
       const frame = el('div', 'aiv-frame')
       const image = el('img', '', { alt: photo.alt || '', draggable: 'false' })
@@ -236,7 +263,7 @@ class PhotoRowView {
       })
       image.addEventListener('pointerdown', (event) => this.pressPhoto(event, index))
       // a finger tap selects the row, which shows its tools on a touch screen
-      image.addEventListener('click', () => this.lastPointer === 'touch' && this.select())
+      image.addEventListener('click', () => this.lastPointer === 'touch' && this.activate(index))
       frame.append(image)
 
       const tools = el('div', 'aiv-tools')
@@ -284,6 +311,8 @@ class PhotoRowView {
   captionBox(photo, index) {
     const box = el('textarea', 'aiv-caption', { rows: '1', placeholder: '사진 설명 (사진 아래에 보입니다)', 'aria-label': '사진 설명' })
     box.value = photo.caption || ''
+    let original = box.value
+    box.addEventListener('focus', () => (original = this.photos[index]?.caption || ''))
     const fit = () => {
       box.style.height = 'auto'
       box.style.height = box.scrollHeight + 'px'
@@ -309,7 +338,13 @@ class PhotoRowView {
         event.preventDefault()
         box.blur()
       }
-      if (event.key === 'Escape') box.blur()
+      if (event.key === 'Escape') {
+        // Esc puts back what was there before
+        event.preventDefault()
+        event.stopPropagation()
+        box.value = original
+        box.blur()
+      }
     })
     box.addEventListener('blur', () => {
       commit()
@@ -354,6 +389,7 @@ class PhotoRowView {
   async addFiles(files, at = this.photos.length) {
     if (!files.length || !this.config.upload) return
     this.dom.classList.add('busy')
+    this.dom.dataset.busy = `사진 ${files.length}장 올리는 중…`
     const added = []
     for (const file of files) {
       try {
@@ -376,6 +412,13 @@ class PhotoRowView {
     this.view.dispatch(tr)
   }
 
+  /** Select the row with this photo as the one whose tools a touch screen shows. */
+  activate(index) {
+    this.active = index
+    this.dom.querySelectorAll(':scope > .aiv-photo').forEach((figure, i) => figure.classList.toggle('active', i === index))
+    this.select()
+  }
+
   select() {
     const pos = this.getPos()
     if (pos == null) return
@@ -392,6 +435,8 @@ class PhotoRowView {
     const pair = widths[index] + widths[index + 1]
     const total = widths.reduce((sum, width) => sum + width, 0)
     const min = (total * MIN_SHARE) / 100
+    const startLeft = widths[index]
+    let moved = false
     const sharesOf = () => {
       const shares = widths.map((width) => round((width / total) * 100))
       shares[shares.length - 1] = round(100 - shares.slice(0, -1).reduce((sum, share) => sum + share, 0))
@@ -402,7 +447,9 @@ class PhotoRowView {
     handle.setPointerCapture(event.pointerId)
     this.dom.classList.add('resizing')
     const move = (moveEvent) => {
-      const left = Math.min(pair - min, Math.max(min, widths[index] + moveEvent.clientX - startX))
+      if (!moved && Math.abs(moveEvent.clientX - startX) < 2) return
+      moved = true
+      const left = Math.min(pair - min, Math.max(min, startLeft + moveEvent.clientX - startX))
       widths[index] = left
       widths[index + 1] = pair - left
       this.layout(sharesOf())
@@ -412,6 +459,7 @@ class PhotoRowView {
       handle.removeEventListener('pointerup', up)
       handle.removeEventListener('pointercancel', up)
       this.dom.classList.remove('resizing')
+      if (!moved) return // a click (or the first half of a double-click) changes nothing
       const shares = sharesOf()
       this.setPhotos(this.photos.map((photo, i) => ({ ...photo, width: shares[i] })))
     }
@@ -431,7 +479,10 @@ class PhotoRowView {
     handle.setPointerCapture(event.pointerId)
     this.dom.classList.add('resizing')
     let width = start
+    let moved = false
     const move = (moveEvent) => {
+      if (!moved && Math.abs(moveEvent.clientX - startX) < 2) return
+      moved = true
       // the photo stays centred, so each side moves half of the change
       const delta = ((moveEvent.clientX - startX) * (side === 'right' ? 2 : -2) * 100) / rowWidth
       width = Math.min(100, Math.max(25, start + delta))
@@ -442,6 +493,7 @@ class PhotoRowView {
       handle.removeEventListener('pointerup', up)
       handle.removeEventListener('pointercancel', up)
       this.dom.classList.remove('resizing')
+      if (!moved) return
       const value = width >= 99 ? null : round(width)
       this.setPhotos([{ ...this.photos[0], width: value }])
     }
@@ -477,7 +529,7 @@ class PhotoRowView {
       source.removeEventListener('pointercancel', end)
       document.removeEventListener('keydown', cancel, true)
       if (drag) drag.finish(endEvent.type === 'pointerup')
-      else if (!fromGrip) this.select()
+      else if (!fromGrip) this.activate(index)
     }
     const cancel = (keyEvent) => {
       if (keyEvent.key !== 'Escape' || !drag) return
@@ -511,7 +563,7 @@ class PhotoRowView {
     const place = (x, y) => {
       last = { x, y }
       ghost.style.transform = `translate(${x + 12}px, ${y + 12}px)`
-      target = this.dropTarget(x, y)
+      target = this.dropTarget(x, y, index)
       if (!target) {
         marker.hidden = true
         return
@@ -553,7 +605,7 @@ class PhotoRowView {
     }
   }
 
-  dropTarget(x, y) {
+  dropTarget(x, y, from) {
     const view = this.view
     const hit = document.elementFromPoint(x, y)
     if (!hit || !view.dom.contains(hit)) return null
@@ -564,16 +616,21 @@ class PhotoRowView {
       const rect = figure.getBoundingClientRect()
       const at = Number(figure.dataset.index) + (x > rect.left + rect.width / 2 ? 1 : 0)
       if (row !== this && row.photos.length >= MAX_PER_ROW) return null // full row
+      if (row === this && (at === from || at === from + 1)) return null // where it already is
+      const image = figure.querySelector('.aiv-frame').getBoundingClientRect()
       const edge = at > Number(figure.dataset.index) ? rect.right + 5 : rect.left - 5
       return {
         kind: 'row',
         row,
         at,
-        marker: { left: `${edge - 2}px`, top: `${rect.top}px`, width: '4px', height: `${rect.height}px` },
+        marker: { left: `${edge - 2}px`, top: `${image.top}px`, width: '4px', height: `${image.height}px` },
       }
     }
-    // between blocks: the photo stands on its own there
-    return blockGap(view, y)
+    // between blocks: the photo stands on its own there (a lone photo next to itself goes nowhere)
+    const gap = blockGap(view, y)
+    const own = this.getPos()
+    if (gap && this.photos.length === 1 && (gap.pos === own || gap.pos === own + this.node.nodeSize)) return null
+    return gap
   }
 
   // ------------------------------------------------------------ PM hooks
@@ -604,8 +661,10 @@ class PhotoRowView {
     const target = event.target
     if (!(target instanceof Element)) return false
     if (target.closest('.aiv-caption, .aiv-tool, .aiv-handle')) return true
-    if (event.type === 'pointerdown' || event.type === 'mousedown' || event.type.startsWith('drag')) return Boolean(target.closest('img'))
-    if (event.type === 'drop' || event.type === 'dragover') return Boolean(event.dataTransfer?.types?.includes('Files'))
+    // presses and drags anywhere in the row are the row's own: a gap or the toolbar's
+    // padding must not start the editor's drag of the whole row
+    if (/^(pointerdown|mousedown|dragstart|drag)$/.test(event.type)) return true
+    if (event.type === 'drop' || event.type === 'dragover' || event.type === 'dragenter') return Boolean(event.dataTransfer?.types?.includes('Files'))
     return false
   }
 
@@ -614,6 +673,7 @@ class PhotoRowView {
   }
 
   destroy() {
+    this.resize.disconnect()
     this.dom.aivRow = null
   }
 }
@@ -638,6 +698,13 @@ function blockGap(view, y) {
     pos,
     marker: { left: `${area.left}px`, top: `${line - 2}px`, width: `${area.width}px`, height: '4px' },
   }
+}
+
+/** True when a drag carries at least one photo file (HEIC files may come with no type). */
+function hasImageFiles(dataTransfer) {
+  if (!dataTransfer?.types?.includes('Files')) return false
+  const items = [...(dataTransfer.items || [])].filter((item) => item.kind === 'file')
+  return !items.length || items.some((item) => !item.type || item.type.startsWith('image/'))
 }
 
 function scrollParent(node) {
@@ -725,6 +792,7 @@ export function insertPhotoRow(ctx) {
 // row takes it beside its photos) goes between paragraphs like any other block, as in
 // Notion, with a line showing where; several files at once make one row.
 const pendingKey = new PluginKey('aivPhotoDrop')
+// while dragging, only the kinds of the files are known, not their names
 const imageFiles = (dataTransfer) =>
   [...(dataTransfer?.files || [])].filter((file) => /^image\//.test(file.type) || /\.hei[cf]$/i.test(file.name))
 
@@ -757,7 +825,7 @@ const dropFiles = $prose((ctx) => new Plugin({
     marker.hidden = true
     document.body.append(marker)
     const overRow = (event) => event.target instanceof Element && event.target.closest('.aiv-row')
-    const wanted = (event) => event.dataTransfer?.types?.includes('Files') && !overRow(event) && ctx.get(photoRowConfig.key).upload
+    const wanted = (event) => hasImageFiles(event.dataTransfer) && !overRow(event) && ctx.get(photoRowConfig.key).upload
     const over = (event) => {
       if (!wanted(event)) {
         marker.hidden = true

@@ -190,6 +190,23 @@ export class Repo {
     this.persist()
   }
 
+  /**
+   * Photos uploaded into a post and then taken out of it again (a photo row's ×) are
+   * kept until publishing so undo can bring them back; whatever the post no longer
+   * names is dropped here instead of being published as a stray file.
+   */
+  dropStrayUploads() {
+    for (const [path, draft] of [...this.drafts]) {
+      if (!draft.blob || this.files.has(path)) continue
+      const match = path.match(/^(content\/.+)\/([^/]+)$/)
+      if (!match) continue
+      const index = `${match[1]}/index.md`
+      if (!this.files.has(index) && !this.drafts.has(index)) continue // not a post folder
+      const text = this.drafts.get(index)?.text
+      if (text == null || !text.includes(match[2])) this.discard(path)
+    }
+  }
+
   discardAll() {
     for (const path of [...this.drafts.keys()]) this.discard(path)
   }
