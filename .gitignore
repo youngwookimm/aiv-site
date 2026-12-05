@@ -9,3 +9,6 @@ __pycache__/
 
 # converted photos (rebuilt from content/ when missing)
 /.cache/
+
+# admin editor dependencies (npm install inside admin-src/)
+/admin-src/node_modules/

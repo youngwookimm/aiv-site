@@ -1,27 +1,49 @@
 # 세종대학교 AIV 웹사이트
 
-글과 사진은 사이트의 **관리자 화면(`/admin`)** 에서 고칩니다. 개발을 몰라도 됩니다. 사용법은 [관리자 안내](docs/관리자-안내.md)에 있습니다. 이 문서는 사이트를 손보는 사람을 위한 기술 안내입니다.
+글과 사진은 사이트의 **편집실(`/admin`)** 에서 고칩니다. 개발을 몰라도 됩니다. 사용법은 [관리자 안내](docs/관리자-안내.md)에 있습니다. 이 문서는 사이트를 손보는 사람을 위한 기술 안내입니다.
 
 ## 구조 한눈에 보기
 
 ```text
-관리자 화면(/admin, Sveltia CMS)
-   │  저장 = GitHub 저장소에 커밋
+편집실(/admin): 사이트 화면에서 바로 고치기 + 글 편집기
+   │  게시 = GitHub 저장소에 커밋 1개
    ▼
 content/  ──►  build.py  ──►  public/  ──►  GitHub Pages
 (글·사진·설정)   (사이트 생성)     (생성물)       (main에 push되면 자동 배포)
 ```
 
-- 관리자 화면은 별도 서버가 없습니다. 브라우저에서 GitHub API로 저장소 파일을 읽고 커밋합니다. 그래서 서버 비용과 DB가 없고, 모든 수정 이력이 커밋으로 남아 언제든 되돌릴 수 있습니다.
-- 저장하면 GitHub Actions가 테스트 → 빌드 → 배포를 실행합니다. 1~2분 뒤 사이트에 반영됩니다.
+- 편집실은 별도 서버가 없습니다. 브라우저에서 GitHub API로 저장소 파일을 읽고 커밋합니다. 그래서 서버 비용과 DB가 없고, 모든 수정 이력이 커밋으로 남아 언제든 되돌릴 수 있습니다.
+- 게시하면 GitHub Actions가 테스트 → 빌드 → 배포를 실행합니다. 1~2분 뒤 사이트에 반영됩니다. 빌드가 `build.json`에 커밋 SHA를 적어 두고, 편집실은 그 값이 바뀔 때까지 기다렸다가 화면을 새로 고칩니다.
+
+## 편집실 구조
+
+참고한 방식: TinaCMS·CloudCannon의 "페이지에서 바로 고치기"(click-to-edit, editable regions), Notion·Ghost의 문서형 글 편집기.
+
+- **페이지에서 바로 고치기**: 실제 사이트를 iframe으로 띄웁니다. `build.py`가 고칠 수 있는 요소에 `data-edit="<파일>#<필드 경로>"`와 `data-edit-kind`(text, multiline, image, entry, list, item)를 붙여 두고, 편집실이 그 표시를 읽어 글자는 그 자리에서(`contenteditable`), 사진과 목록은 옆 패널에서 고칩니다. 예: `settings/pages#home.hero_title`, `activity/<폴더>#title`, `settings/history#items.3`.
+- **글 편집기**: [Milkdown Crepe](https://milkdown.dev)(ProseMirror 기반)로 마크다운을 쓰는 대로 보여 줍니다(`/` 메뉴, 사진 끌어 놓기, 캡션). 저장할 때 `admin-src/src/lib/md.js`가 사이트 마크다운 규칙(`sitegen/markdown.py`)에 맞게 되돌립니다: 한 줄 바꿈 = `<br>`, 목록은 `-`, 단독 `~`는 이스케이프(취소선은 `~~`만).
+- **입력 칸 정의**: `admin/config.yml`(필드 이름, 라벨, 도움말, 사진 폴더). 화면을 바꾸지 않고 칸만 늘리려면 이 파일만 고치면 됩니다.
+- **임시 저장**: 고친 내용은 게시 전까지 브라우저 IndexedDB에 보관합니다. 게시는 모든 변경을 GraphQL `createCommitOnBranch` 커밋 하나로 보내고, 그사이 다른 사람이 같은 파일을 바꿨으면 거절합니다.
+- **사진**: 브라우저에서 WebP로 다시 인코딩(긴 변 2000px, 대문 3200px)해 EXIF를 지우고, HEIC는 heic2any로 바꿉니다.
+
+소스는 `admin-src/`(Vite + Svelte 5)이고, 빌드 결과가 `admin/index.html`과 `admin/app/`에 들어갑니다. 빌드 결과도 커밋하므로 배포 때 Node가 필요 없습니다.
+
+```powershell
+cd admin-src
+npm install
+npm run build      # admin/ 갱신
+npm run dev        # 고칠 때마다 다시 빌드 (serve.py와 함께)
+```
+
+Google Drive(G:) 같은 동기화 폴더에서는 `npm install`이 EBADF로 실패할 수 있습니다. 그때는 `admin-src`를 로컬 디스크(예: `C:\dev\aiv-admin`)에 복사해 설치하고, 사이트 폴더를 환경 변수로 알려 주세요: `$env:AIV_SITE = "<사이트 폴더>"; npx vite build`.
 
 ## 폴더 구조
 
 - `content/` — 사이트 내용 전부. 관리자 화면이 고치는 곳입니다.
   - `activity/`, `news/`, `seminars/`, `recruit/`, `blog/`, `projects/` — 글 하나가 폴더 하나입니다. `index.md`(맨 위 `{ ... }` JSON 머리말 + 마크다운 본문)와 그 글의 사진이 함께 들어 있습니다.
-  - `settings/*.json` — 대문 사진(`hero`), 모집 안내(`recruitment`), FAQ, 연혁(`history`), 기수(`generations`), 장비, 부원, 언론 보도(`press`), 달력 일정(`events`), 세미나 자료 링크, 회칙.
+  - `settings/*.json` — 홈·소개 문구(`pages`), 대문 사진(`hero`), 모집 안내(`recruitment`), FAQ, 연혁(`history`), 기수(`generations`), 장비, 부원, 언론 보도(`press`), 달력 일정(`events`), 세미나 자료 링크, 회칙.
   - `hero/`, `images/` — 대문 사진과 설정 화면에서 올린 사진.
-- `admin/` — 관리자 화면. `index.html`(Sveltia CMS 불러오기, 보안 헤더)과 `config.yml`(어떤 항목을 어떤 입력칸으로 고칠지).
+- `admin/` — 편집실 빌드 결과(`index.html`, `app/`)와 `config.yml`(어떤 항목을 어떤 입력칸으로 고칠지).
+- `admin-src/` — 편집실 소스(Vite + Svelte 5 + Milkdown Crepe).
 - `build.py` — 사이트 생성기. `SiteBuilder` 클래스에 메뉴마다 메서드가 하나씩 있습니다.
 - `sitegen/` — `content.py`(글·설정 읽기), `markdown.py`(본문 변환, HTML은 모두 이스케이프), `images.py`(사진 변환·캐시).
 - `assets/` — CSS·JS·로고, 인스타그램 하이라이트(`media/highlights/`).
@@ -41,11 +63,13 @@ python -X utf8 -m unittest -v         # 테스트
 
 `serve.py`는 `content/`, `admin/`, `assets/`, `sitegen/`, `build.py`가 바뀌면 다시 빌드합니다. 사진 변환 결과는 `.cache/media/`에 원본 파일 해시로 저장해 두므로 두 번째 빌드부터 빠릅니다.
 
-### 관리자 화면을 로컬에서 쓰기
+### 편집실을 로컬에서 쓰기
 
-1. `tools/serve.py`를 켜고 Chrome이나 Edge에서 http://127.0.0.1:8000/admin/ 을 엽니다.
-2. **로컬 저장소로 작업**을 누르고 이 프로젝트 폴더를 고릅니다.
-3. 저장하면 파일이 바로 `content/`에 써지고 미리보기가 다시 빌드됩니다. 커밋은 직접 합니다.
+1. `tools/serve.py`를 켜고 http://127.0.0.1:8000/admin/ 을 엽니다.
+2. **이 PC에서 편집하기**를 누릅니다. GitHub 토큰이 필요 없습니다.
+3. **저장**하면 파일이 바로 `content/`에 써지고 미리보기가 다시 빌드됩니다. 커밋은 직접 합니다.
+
+`serve.py`는 실행할 때마다 임의의 토큰을 만들어 `/admin/` 페이지에만 넣어 줍니다. 쓰기 API(`/__admin/api/commit`)는 이 토큰과 `localhost` Host 헤더가 맞을 때만, 그리고 `content/` 아래의 정해진 확장자 파일만 받습니다.
 
 ## 사진 처리
 
@@ -59,7 +83,7 @@ python -X utf8 -m unittest -v         # 테스트
 외부인은 사이트 내용을 바꿀 수 없습니다.
 
 - 관리자 화면(`/admin`) 자체는 누구나 열 수 있는 정적 페이지지만, **저장하려면 이 저장소에 쓰기 권한이 있는 GitHub 계정의 토큰**이 필요합니다. 권한이 없는 사람은 로그인 단계에서 막힙니다. 검색엔진에는 노출하지 않습니다(`noindex`, `robots.txt`).
-- `admin/index.html`의 CSP가 외부 스크립트를 unpkg(Sveltia CMS)만 허용하고, 데이터 전송은 GitHub API로만 보냅니다.
+- `admin/index.html`의 CSP가 이 사이트의 스크립트만 실행하고(외부 스크립트 없음), 데이터 전송은 이 사이트와 GitHub API로만 보냅니다.
 - 본문 마크다운의 HTML 태그는 모두 글자로 바뀌고, 링크는 `http(s)`, `mailto`, 상대 경로만 허용합니다. 관리자 화면에서 스크립트를 심을 수 없습니다.
 - 사진 경로는 프로젝트 폴더 밖을 가리킬 수 없습니다(`sitegen/images.py`).
 
@@ -75,15 +99,14 @@ python -X utf8 -m unittest -v         # 테스트
 
 ### 나중에 고려할 것
 
-- **검토 후 게시**: `admin/config.yml`에 `publish_mode: editorial_workflow`를 넣으면 저장이 바로 배포되지 않고 PR로 올라갑니다. 이때 토큰에 **Pull requests: Read and write**도 필요합니다.
-- **"GitHub로 로그인" 버튼**: 토큰 대신 OAuth를 쓰려면 Cloudflare Workers에 [Sveltia CMS Authenticator](https://github.com/sveltia/sveltia-cms-auth)를 올리고 `backend.base_url`을 지정합니다.
-- **역할 나누기**(글쓰기만 / 설정까지): Sveltia CMS Additions를 쓰면 GitHub 계정 없이 초대 메일로 편집자를 받을 수 있습니다.
+- **검토 후 게시**: 게시를 `main` 대신 별도 브랜치 커밋 + PR로 바꾸면 검토 단계를 둘 수 있습니다(`admin-src/src/lib/backend.js`의 `GitHubBackend.commit`). 이때 토큰에 **Pull requests: Read and write**도 필요합니다.
+- **"GitHub로 로그인" 버튼**: 토큰 대신 OAuth를 쓰려면 Cloudflare Workers 같은 곳에 토큰 교환용 작은 함수를 두어야 합니다(GitHub OAuth는 client secret이 필요).
 
 ## 배포
 
 `main`에 push하면 `.github/workflows/pages.yml`이 테스트 → 빌드 → 배포를 실행합니다. 저장소 **Settings → Pages → Source**는 **GitHub Actions**여야 합니다.
 
-- 사이트 주소(`SITE_URL`)는 워크플로가 배포 주소로 넣습니다. 링크 미리보기, `sitemap.xml`, `robots.txt`, 관리자 화면의 "사이트 보기" 링크가 이 주소를 따릅니다.
+- 사이트 주소(`SITE_URL`)는 워크플로가 배포 주소로 넣습니다. 링크 미리보기, `sitemap.xml`, `robots.txt`가 이 주소를 따릅니다.
 - 사이트 안 링크는 모두 상대 경로라 `https://<계정>.github.io/<저장소>/` 하위 경로에서도 작동합니다.
 
 ### 조직 계정(Sejong-AIV)으로 옮길 때

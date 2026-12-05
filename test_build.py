@@ -80,6 +80,20 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'href="project-{entry["project"]}.html"', self.pages[f'{entry["kind"]}-{entry["code"]}'])
 
 
+    def test_click_to_edit_targets_exist(self):
+        # every data-edit on the site names a field the editor can find
+        targets = set(re.findall(r'data-edit="([^"]+)"', self.html))
+        self.assertIn("settings/pages#home.hero_title", targets)
+        for target in targets:
+            file, _, field = target.partition("#")
+            path = build.ROOT / "content" / (f"{file}.json" if file.startswith("settings/") else f"{file}/index.md")
+            self.assertTrue(path.is_file(), target)
+            if file.startswith("settings/") and field:
+                value = json.loads(path.read_text(encoding="utf-8"))
+                for key in field.split("."):
+                    value = value[int(key)] if isinstance(value, list) else value[key]
+
+
 class MarkdownTest(unittest.TestCase):
     def render(self, text):
         return markdown.render(text, lambda src, alt, caption: f"[img {src}|{alt}|{caption}]")[0]
@@ -110,6 +124,12 @@ class MarkdownTest(unittest.TestCase):
 
     def test_escaped_markers_stay_text(self):
         self.assertEqual(self.render(r"\- 항목 아님 \*별\*"), "<p>- 항목 아님 *별*</p>")
+
+    def test_live_editor_output(self):
+        # the admin editor escapes a lone ~ so "16~17일" is not read as strike-through
+        self.assertEqual(self.render(r"5월 16\~17일, 60\~70cm"), "<p>5월 16~17일, 60~70cm</p>")
+        self.assertEqual(build.editor_alt("주행 시험|0.50"), "주행 시험")
+        self.assertEqual(build.editor_alt("1/2 스케일"), "1/2 스케일")
 
 
 class SafetyTest(unittest.TestCase):

@@ -1,0 +1,166 @@
+<script>
+  import Sortable from 'sortablejs'
+  import Icon from '../Icon.svelte'
+  import FieldForm from './FieldForm.svelte'
+  import Field from './Field.svelte'
+  import { app, previewURL } from '../../lib/app.svelte.js'
+  import { fillTemplate } from '../../lib/util.js'
+  import { imagePath } from '../../lib/uploads.js'
+
+  let { field, value, onchange, context = {}, focus = '' } = $props()
+
+  const list = $derived(Array.isArray(value) ? value : [])
+  const single = $derived(Boolean(field.field)) // list of plain values (e.g. strings)
+  const focusIndex = focus === '' ? -1 : Number(focus.split('.')[0])
+  // which items are expanded; the focused one starts open
+  let open = $state(new Set(focusIndex >= 0 ? [focusIndex] : []))
+  let container = $state()
+
+  $effect(() => {
+    if (!container || single) return
+    const sortable = Sortable.create(container, {
+      animation: 160,
+      handle: '.grip',
+      draggable: '.item',
+      ghostClass: 'drag-ghost',
+      onEnd: (event) => {
+        if (event.oldIndex === event.newIndex) return
+        event.from.removeChild(event.item)
+        event.from.insertBefore(event.item, event.from.children[event.oldIndex] || null)
+        const next = [...list]
+        const [moved] = next.splice(event.oldIndex, 1)
+        next.splice(event.newIndex, 0, moved)
+        open = new Set()
+        onchange(next)
+      },
+    })
+    return () => sortable.destroy()
+  })
+
+  $effect(() => {
+    if (focusIndex < 0 || !container) return
+    const element = container.children[focusIndex]
+    element?.scrollIntoView({ block: 'center' })
+  })
+
+  function summary(item, index) {
+    if (single) return String(item ?? '')
+    if (field.summary) {
+      const text = fillTemplate(field.summary, item || {})
+      if (text) return text
+    }
+    const first = (field.fields || []).find((sub) => ['string', 'text'].includes(sub.widget || 'string'))
+    return (first && item?.[first.name]) || `${field.label_singular || '항목'} ${index + 1}`
+  }
+
+  function thumb(item) {
+    if (!field.thumbnail || !item?.[field.thumbnail]) return ''
+    return previewURL(imagePath(item[field.thumbnail], context.folder))
+  }
+
+  function emptyItem() {
+    if (single) return ''
+    const item = {}
+    for (const sub of field.fields || []) {
+      if (sub.default !== undefined) item[sub.name] = sub.default
+      else if (sub.widget === 'boolean') item[sub.name] = false
+      else if (sub.multiple || sub.widget === 'list') item[sub.name] = []
+      else if (sub.widget !== 'hidden') item[sub.name] = sub.widget === 'number' ? null : ''
+    }
+    return item
+  }
+
+  function add() {
+    const top = Boolean(field.add_to_top)
+    const next = top ? [emptyItem(), ...list] : [...list, emptyItem()]
+    open = new Set([top ? 0 : next.length - 1])
+    onchange(next)
+  }
+
+  function remove(index) {
+    open = new Set()
+    onchange(list.filter((_, i) => i !== index))
+  }
+
+  function move(index, delta) {
+    const target = index + delta
+    if (target < 0 || target >= list.length) return
+    const next = [...list]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    onchange(next)
+  }
+
+  function toggle(index) {
+    const next = new Set(open)
+    next.has(index) ? next.delete(index) : next.add(index)
+    open = next
+  }
+</script>
+
+<div class="list-field">
+  <div class="list-head">
+    <span class="field-label">{field.label}</span>
+    <span class="faint count">{list.length}개</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn small" onclick={add}><Icon name="plus" size={14} /> 추가</button>
+  </div>
+  {#if field.hint}<p class="hint">{field.hint}</p>{/if}
+
+  <div class="items" bind:this={container}>
+    {#each list as item, index (index)}
+      {#if single}
+        <div class="item simple">
+          <input class="input" value={item ?? ''} oninput={(event) => onchange(list.map((old, i) => (i === index ? event.currentTarget.value : old)))} />
+          <button type="button" class="icon-btn" aria-label="위로" onclick={() => move(index, -1)} disabled={index === 0}><Icon name="back" size={14} /></button>
+          <button type="button" class="icon-btn" aria-label="지우기" onclick={() => remove(index)}><Icon name="trash" size={14} /></button>
+        </div>
+      {:else}
+        <div class="item" class:open={open.has(index)} class:focused={index === focusIndex}>
+          <div class="item-head">
+            <span class="grip" title="끌어서 순서 바꾸기" aria-hidden="true"><Icon name="grip" size={14} /></span>
+            <button type="button" class="item-toggle" aria-expanded={open.has(index)} onclick={() => toggle(index)}>
+              {#if thumb(item)}<img class="item-thumb" src={(void app.repo.rev, thumb(item))} alt="" />{/if}
+              <span class="item-title">{summary(item, index)}</span>
+              <Icon name={open.has(index) ? 'down' : 'right'} size={14} />
+            </button>
+          </div>
+          {#if open.has(index)}
+            <div class="item-body">
+              <FieldForm fields={field.fields} value={item || {}} onchange={(next) => onchange(list.map((old, i) => (i === index ? next : old)))} {context}
+                focus={index === focusIndex ? focus.split('.').slice(1).join('.') : ''} />
+              <div class="item-foot">
+                <button type="button" class="btn ghost small" onclick={() => move(index, -1)} disabled={index === 0}>위로</button>
+                <button type="button" class="btn ghost small" onclick={() => move(index, 1)} disabled={index === list.length - 1}>아래로</button>
+                <span class="spacer"></span>
+                <button type="button" class="btn danger small" onclick={() => remove(index)}><Icon name="trash" size={14} /> 이 항목 지우기</button>
+              </div>
+            </div>
+          {/if}
+        </div>
+      {/if}
+    {/each}
+  </div>
+  {#if !list.length}<p class="empty muted">아직 항목이 없습니다. "추가"를 눌러 시작하세요.</p>{/if}
+</div>
+
+<style>
+  .list-field { display: grid; gap: .5rem; }
+  .list-head { display: flex; align-items: center; gap: .5rem; }
+  .count { font-size: 12.5px; }
+  .items { display: grid; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .items:empty { display: none; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item.focused:not(.open) { background: var(--accent-soft); }
+  .item-head { display: flex; align-items: center; }
+  .grip { display: grid; place-items: center; width: 1.75rem; align-self: stretch; color: var(--faint); cursor: grab; }
+  .item-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem .6rem 0; border: 0; background: none; text-align: left; color: var(--ink); }
+  .item-toggle:hover .item-title { color: var(--accent); }
+  .item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+  .item-thumb { width: 2.75rem; height: 1.85rem; object-fit: cover; border-radius: 4px; flex-shrink: 0; background: var(--sunken); }
+  .item-body { padding: .5rem 1rem 1rem 1.75rem; display: grid; gap: 1rem; background: #fbfbfc; border-top: 1px solid var(--line); }
+  .item-foot { display: flex; gap: .3rem; align-items: center; }
+  .simple { display: flex; align-items: center; gap: .25rem; padding: .4rem; }
+  .simple .input { border-color: transparent; }
+  .simple .input:hover { border-color: var(--line); }
+  .empty { font-size: 13px; padding: .5rem 0; }
+</style>

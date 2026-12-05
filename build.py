@@ -1,9 +1,12 @@
 """Build the AIV website into public/.
 
-Content is edited on the admin page (admin/, Sveltia CMS) and stored in content/:
+Content is edited on the admin page (admin/, built from admin-src/) and stored in content/:
 one folder per post with index.md and its photos, and site-wide lists in
 content/settings/*.json. Page layout and design live in this file and assets/.
 Photos are converted with Pillow (sitegen/images.py).
+
+Elements that show content carry data-edit="<file>#<field>" attributes (see edit());
+the admin page uses them to let editors click text and photos on the real page.
 """
 import json
 import os
@@ -42,13 +45,6 @@ NAV = [
     ("recruit", "모집", [("recruit", "모집 안내"), ("recruit-history", "지난 모집"), ("faq", "자주 묻는 질문")]),
     ("contact", "연락처", []),
 ]
-PARTS = [
-    ("Perception", "인지", "카메라와 LiDAR로 차선, 라바콘, 표지판, 신호등을 찾습니다."),
-    ("Localization", "측위", "GPS와 AHRS, 센서 융합으로 차량의 위치와 방향을 추정합니다."),
-    ("Planning", "판단", "지도와 미션에 맞춰 전역·지역 주행 경로를 계획합니다."),
-    ("Control", "제어", "계획한 경로를 따라가도록 조향과 속도를 제어합니다."),
-    ("HW", "하드웨어", "차량에 센서를 장착하고 전장과 하드웨어를 정비합니다."),
-]
 
 
 # ---------------------------------------------------------------- utilities
@@ -72,6 +68,17 @@ def link(url, label, style="", raw=False):
 
 def empty(message):
     return f'<p class="empty">{escape(message)}</p>'
+
+
+def edit(target, kind=""):
+    """Attribute telling the admin page which content field an element shows.
+
+    target is "<file>#<field path>" such as "settings/pages#home.hero_title" or
+    "activity/<slug>#title"; without "#field" it names the whole file. kind is
+    text (default), multiline, image, entry (opens the post editor), list or item
+    (open the settings form at that list or item).
+    """
+    return f' data-edit="{escape(target, quote=True)}"' + (f' data-edit-kind="{kind}"' if kind else "")
 
 
 def day_text(value, short=False):
@@ -300,7 +307,7 @@ def shell(title, body, section=None, home=False, description=None, slug="index")
 """
 
 
-def page_head(title, section, current, lead=""):
+def page_head(title, section, current, lead="", lead_edit=""):
     subs = next(subs for key, _, subs in NAV if key == section)
     tabs = ""
     if len(subs) > 1:
@@ -308,15 +315,15 @@ def page_head(title, section, current, lead=""):
             f'<a href="{slug}.html"' + (' aria-current="page"' if slug == current else "") + f">{escape(name)}</a>"
             for slug, name in subs
         ) + "</div></nav>"
-    lead_html = f'<p class="page-lead">{escape(lead)}</p>' if lead else ""
+    lead_html = f'<p class="page-lead"{edit(lead_edit, "multiline") if lead_edit else ""}>{escape(lead)}</p>' if lead else ""
     return f'<section class="page-head"><div class="wrap"><h1>{escape(title)}</h1>{lead_html}{tabs}</div></section>'
 
 
-def detail_head(title, back_url, back_label, meta=""):
+def detail_head(title, back_url, back_label, meta="", target=""):
     return (
         f'<section class="detail-head"><div class="wrap narrow">'
         f'<a class="back" href="{safe_url(back_url)}">{icon("back")}<span>{escape(back_label)}</span></a>'
-        f'<h1>{escape(title)}</h1>' + (f'<p class="meta">{meta}</p>' if meta else "") + "</div></section>"
+        f'<h1{edit(target + "#title") if target else ""}>{escape(title)}</h1>' + (f'<p class="meta">{meta}</p>' if meta else "") + "</div></section>"
     )
 
 
@@ -339,8 +346,13 @@ def body_figure(entry, src, alt, caption):
     )
 
 
+def editor_alt(alt):
+    """Alt text without the size ratio the post editor may add ("text|0.50" or "0.50")."""
+    return re.sub(r"(^|\|)\d+\.\d{2}$", "", alt).strip()
+
+
 def render_body(entry, heading_ids=False):
-    return markdown.render(entry["body"], lambda src, alt, caption: body_figure(entry, src, alt, caption), heading_ids)
+    return markdown.render(entry["body"], lambda src, alt, caption: body_figure(entry, src, editor_alt(alt), caption), heading_ids)
 
 
 def entry_photo(entry, name):
@@ -418,11 +430,12 @@ def recruitment_content(info, entry):
         photo = entry["photos"][0]
         poster = (
             f'<a class="recruit-poster tile" href="{safe_url(ver(photo["src"] + ".webp"))}" data-gallery="poster" '
-            f'data-w="{photo["w"]}" data-h="{photo["h"]}">'
+            f'data-w="{photo["w"]}" data-h="{photo["h"]}"{edit(entry["target"], "entry")}>'
             + image(photo, f'{info["title"]} 포스터', "(max-width: 56rem) 100vw, 26rem") + "</a>"
         )
     steps = "".join(
-        f'<li><span class="step-num">{number}</span><strong>{escape(step["title"])}</strong><span>{escape(step["when"])}</span></li>'
+        f'<li><span class="step-num">{number}</span><strong{edit(f"settings/recruitment#steps.{number - 1}.title")}>{escape(step["title"])}</strong>'
+        f'<span{edit(f"settings/recruitment#steps.{number - 1}.when")}>{escape(step["when"])}</span></li>'
         for number, step in enumerate(info.get("steps", []), start=1)
     )
     teams = " · ".join(escape(team) for team in info.get("teams", []))
@@ -433,7 +446,7 @@ def recruitment_content(info, entry):
     )
     original = f'<a class="text-arrow" href="recruit-{entry["code"]}.html">공고 전문 보기 {icon("arrow")}</a>' if entry else ""
     upcoming = (
-        f'<div class="next-recruit" data-end="{last.isoformat()}"><p>{escape(info["next"])}</p>'
+        f'<div class="next-recruit" data-end="{last.isoformat()}"><p{edit("settings/recruitment#next", "multiline")}>{escape(info["next"])}</p>'
         f'<a class="text-arrow" href="{INSTAGRAM}" target="_blank" rel="noopener">인스타그램에서 소식 받기 {icon("arrow")}</a></div>'
         if info.get("next") else ""
     )
@@ -441,12 +454,12 @@ def recruitment_content(info, entry):
     <div class="recruit-layout">
       {poster}
       <div class="recruit-info">
-        <h2>{escape(info["title"])}</h2>
-        <p class="recruit-status" data-start="{first.isoformat()}" data-end="{last.isoformat()}">서류 접수 {day_text(info["start"])} ~ {day_text(info["end"])}</p>
+        <h2{edit("settings/recruitment#title")}>{escape(info["title"])}</h2>
+        <p class="recruit-status" data-start="{first.isoformat()}" data-end="{last.isoformat()}"{edit("settings/recruitment", "list")}>서류 접수 {day_text(info["start"])} ~ {day_text(info["end"])}</p>
         {upcoming}
         <dl class="facts">
-          <dt>모집 대상</dt><dd>{escape(info["eligibility"])}</dd>
-          <dt>모집 분야</dt><dd>{teams}</dd>
+          <dt>모집 대상</dt><dd{edit("settings/recruitment#eligibility", "multiline")}>{escape(info["eligibility"])}</dd>
+          <dt>모집 분야</dt><dd{edit("settings/recruitment", "list")}>{teams}</dd>
           <dt>지원 방법</dt><dd>1차 구글 폼 서류 지원, 2차 대면 면접</dd>
         </dl>
         <ol class="steps">{steps}</ol>
@@ -474,12 +487,12 @@ def project_feature(project):
     photo = project["cover"] or project["poster"]
     meta = " · ".join(part for part in (project["competition"], project["period"]) if part)
     return f"""
-        <a class="feature" href="project-{project["slug"]}.html">
+        <a class="feature" href="project-{project["slug"]}.html"{edit(project["target"], "entry")}>
           <div class="feature-media">{image(photo, "", "(max-width: 56rem) 100vw, 55vw") if photo else ""}</div>
           <div class="feature-copy">
             {f'<p class="feature-meta">{escape(meta)}</p>' if meta else ""}
-            <h3>{escape(project["title"])}</h3>
-            <p>{escape(project["summary"])}</p>
+            <h3{edit(project["target"] + "#title")}>{escape(project["title"])}</h3>
+            <p{edit(project["target"] + "#summary", "multiline")}>{escape(project["summary"])}</p>
             <span class="text-arrow">프로젝트 자세히 보기 {icon("arrow")}</span>
           </div>
         </a>"""
@@ -510,11 +523,11 @@ def post_card(entry, url, photo, kind_label="", size="(max-width: 40rem) 100vw, 
     label = f"<span>{escape(kind_label)}</span>" if kind_label else ""
     year = f' data-year="{item_year(entry)}"'
     return (
-        f'<li class="card"{year}><a href="{safe_url(url)}">'
+        f'<li class="card"{year}><a href="{safe_url(url)}"{edit(entry["target"], "entry")}>'
         f'<div class="card-media">{image(photo, "", size) if photo else ""}</div>'
         f'<div class="card-body"><p class="card-meta">{when}{label}{place}</p>'
-        f'<h3>{escape(entry["title"])}</h3>'
-        + (f'<p class="card-text">{escape(entry["summary"])}</p>' if entry.get("summary") else "")
+        f'<h3{edit(entry["target"] + "#title")}>{escape(entry["title"])}</h3>'
+        + (f'<p class="card-text"{edit(entry["target"] + "#summary", "multiline")}>{escape(entry["summary"])}</p>' if entry.get("summary") else "")
         + "</div></a></li>"
     )
 
@@ -524,7 +537,7 @@ def press_card(item, video=False):
     play = f'<span class="play">{icon("play")}</span>' if video else ""
     source = escape(item.get("channel") if video else item.get("outlet", ""))
     return (
-        f'<li class="card press-card"><a href="{safe_url(item["url"])}" target="_blank" rel="noopener">'
+        f'<li class="card press-card"><a href="{safe_url(item["url"])}" target="_blank" rel="noopener"{edit(item["target"], "item")}>'
         f'<div class="card-media{" video" if video else ""}">{image(photo, "", "(max-width: 40rem) 100vw, 26rem") if photo else ""}{play}</div>'
         f'<div class="card-body"><p class="card-meta"><span>{source}</span>{time_label(item.get("date"))}</p>'
         f'<h3>{escape(item["title"])}</h3>'
@@ -557,7 +570,7 @@ def load_post(entry, kind):
         "date": day(meta.get("date"), where), "end": day(meta.get("end"), where, required=False),
         "place": text(meta.get("place")), "summary": text(meta.get("summary")), "part": text(meta.get("part")),
         "photos": photos, "coverPhoto": cover, "body": body, "instagram": instagram,
-        "project": text(meta.get("project")),
+        "project": text(meta.get("project")), "target": f'{entry["dir"].parent.name}/{entry["slug"]}',
     }
 
 
@@ -580,7 +593,7 @@ def load_project(entry):
         "activities": [text(code) for code in meta.get("activities") or [] if text(code)],
         "links": [{"title": text(item.get("title")), "url": text(item.get("url")), "source": text(item.get("source"))}
                   for item in meta.get("links") or [] if text(item.get("title")) and text(item.get("url"))],
-        "body": body, "headings": headings, "where": where,
+        "body": body, "headings": headings, "where": where, "target": f'projects/{entry["slug"]}',
     }
 
 
@@ -606,6 +619,7 @@ def load_site():
             "author": text(meta.get("author")) or "AIV 기술 블로그", "part": text(meta.get("part")),
             "summary": text(meta.get("summary")), "figure": text(meta.get("figure")), "note": text(meta.get("note")),
             "body": body, "headings": headings, "length": markdown.plain_length(entry["body"]),
+            "target": f'blog/{entry["slug"]}',
         })
     projects = sorted((load_project(entry) for entry in cms.entries(ROOT, "projects")), key=lambda item: (item["order"], item["title"]))
     setting = lambda name, default=None: cms.settings(ROOT, name, default)  # noqa: E731
@@ -617,10 +631,11 @@ def load_site():
         slides.append({**photo, "alt": text(slide.get("alt"))})
 
     history = []
-    for item in setting("history")["items"]:
+    for index, item in enumerate(setting("history")["items"]):
         where = f'연혁 "{item.get("title")}"'
         entry = {"title": text(item["title"]), "date": day(item.get("date"), where, required=False),
-                 "end": day(item.get("end"), where, required=False), "award": bool(item.get("award"))}
+                 "end": day(item.get("end"), where, required=False), "award": bool(item.get("award")),
+                 "target": f"settings/history#items.{index}"}
         if not entry["date"]:
             entry["year"] = int(item.get("year") or 0)
             if not entry["year"]:
@@ -631,29 +646,36 @@ def load_site():
             entry["url"] = text(item["link"])
         history.append(entry)
 
-    def press_items(items, where):
+    def press_items(items, where, field):
         return [{**item, "title": text(item["title"]), "date": day(item.get("date"), where, required=False),
-                 "photo": setting_photo(item.get("image"), where)} for item in items]
+                 "photo": setting_photo(item.get("image"), where), "target": f"settings/press#{field}.{index}"}
+                for index, item in enumerate(items)]
 
     press = setting("press")
     highlights = load_highlights()
     generations = []
-    for item in setting("generations")["items"]:
+    for index, item in enumerate(setting("generations")["items"]):
         folder = text(item.get("folder")) or f'AIV-{item["number"]}'
         extra = [setting_photo(path, f'{item["number"]}기 사진') for path in item.get("photos") or []]
         highlights[folder] = highlights.get(folder, []) + [photo for photo in extra if photo]
-        generations.append({**item, "folder": folder})
-    equipment = [{**item, "photo": setting_photo(item.get("photo"), "장비 " + text(item.get("title")))} for item in setting("equipment")["items"]]
-    members = [{**item, "photo": setting_photo(item.get("photo"), "부원 " + text(item.get("name")))} for item in setting("members")["items"]]
+        generations.append({**item, "folder": folder, "target": f"settings/generations#items.{index}"})
+    equipment = [{**item, "photo": setting_photo(item.get("photo"), "장비 " + text(item.get("title"))), "target": f"settings/equipment#items.{index}"}
+                 for index, item in enumerate(setting("equipment")["items"])]
+    members = [{**item, "photo": setting_photo(item.get("photo"), "부원 " + text(item.get("name"))), "target": f"settings/members#items.{index}"}
+               for index, item in enumerate(setting("members")["items"])]
+    pages = setting("pages")
+    for key in ("awards_image", "join_image"):
+        pages["home"][key + "_photo"] = setting_photo(pages["home"].get(key), "홈 사진")
+    pages["about"]["image_photo"] = setting_photo(pages["about"].get("image"), "소개 사진")
     rules = setting("rules", {})
     return {
         "posts": posts, "blog": blog, "projects": projects, "hero": slides, "history": history,
         "recruitment": setting("recruitment", {}), "faq": setting("faq")["items"],
         "generations": generations, "highlights": highlights,
         "equipment": equipment, "members": members,
-        "articles": press_items(press.get("articles", []), "언론 보도"), "videos": press_items(press.get("videos", []), "영상"),
+        "articles": press_items(press.get("articles", []), "언론 보도", "articles"), "videos": press_items(press.get("videos", []), "영상", "videos"),
         "events": setting("events", {"items": []})["items"], "seminars": setting("seminar-files", {"items": []})["items"],
-        "rules": rules if text(rules.get("url")) else None,
+        "rules": rules if text(rules.get("url")) else None, "pages": pages,
     }
 
 
@@ -723,6 +745,8 @@ class SiteBuilder:
                     media_html = f'<div class="slides">{slides}</div>'
                 else:
                     media_html = gallery(entry["photos"], "post", entry["title"])
+                if media_html:
+                    media_html = f'<div{edit(entry["target"], "entry")}>{media_html}</div>'
                 neighbours = ""
                 newer = items[index - 1] if index > 0 else None
                 older = items[index + 1] if index + 1 < len(items) else None
@@ -732,19 +756,22 @@ class SiteBuilder:
                     ) + (
                         f'<a class="next" href="{entry_url(newer)}"><span>다음</span><strong>{escape(newer["title"])}</strong></a>' if newer else ""
                     ) + "</nav>"
-                summary = f'<p class="detail-lead">{escape(entry["summary"])}</p>' if entry.get("summary") else ""
+                summary = f'<p class="detail-lead"{edit(entry["target"] + "#summary", "multiline")}>{escape(entry["summary"])}</p>' if entry.get("summary") else ""
                 original = (
                     f'<p class="source-link">{link(entry["instagram"], icon("instagram") + "<span>인스타그램 원문 보기</span>", "chip-link", raw=True)}</p>'
                     if entry.get("instagram") else ""
                 )
-                body = detail_head(entry["title"], back_url, back_label, meta) + wrap(
-                    f'<div class="narrow prose">{summary}{caption}{related}{original}</div>{media_html}{neighbours}', "detail-body"
+                body = detail_head(entry["title"], back_url, back_label, meta, entry["target"]) + wrap(
+                    f'<div class="narrow prose">{summary}<div{edit(entry["target"], "entry")}>{caption}</div>{related}{original}</div>{media_html}{neighbours}',
+                    "detail-body",
                 )
                 page(entry_url(entry)[:-5], entry["title"], body, section=section, description=entry.get("summary"))
 
     def home(self):
         """Home page: hero, intro, featured project, awards, recent posts, press, join banner."""
         page, entry_url, activities, history, articles = self.page, self.entry_url, self.activities, self.history, self.articles
+        copy = self.data["pages"]["home"]
+        here = "settings/pages#home."
         slides = self.data["hero"]
         if not slides:
             raise ContentError("대문 사진이 한 장도 없습니다 (content/settings/hero.json)")
@@ -761,12 +788,12 @@ class SiteBuilder:
             for number in range(len(slides))
         )
         hero = f"""
-        <section class="hero" aria-label="AIV 대표 사진">
+        <section class="hero" aria-label="AIV 대표 사진"{edit("settings/hero#slides", "list")}>
           <div class="hero-slides">{hero_slides}</div>
           <div class="hero-shade" aria-hidden="true"></div>
           <div class="wrap hero-copy">
-            <h1>세종대학교 AIV</h1>
-            <p>자율주행 차량을 직접 만들고 대회에서 시험하는 세종대학교 AI로봇학과 동아리입니다.</p>
+            <h1{edit(here + "hero_title")}>{escape(copy["hero_title"])}</h1>
+            <p{edit(here + "hero_text", "multiline")}>{escape(copy["hero_text"])}</p>
             <div class="actions"><a class="btn btn-light" href="projects.html">프로젝트 보기</a><a class="link-light" href="recruit.html">모집 안내 {icon("arrow")}</a></div>
           </div>
           <div class="wrap hero-controls">
@@ -775,15 +802,17 @@ class SiteBuilder:
           </div>
         </section>"""
         parts_row = "".join(
-            f'<li><strong>{name}</strong><span class="part-ko">{korean}</span><p>{escape(text)}</p></li>' for name, korean, text in PARTS[:4]
+            f'<li><strong>{escape(part["name"])}</strong><span class="part-ko">{escape(part["korean"])}</span>'
+            f'<p{edit(f"settings/pages#parts.{index}.text", "multiline")}>{escape(part["text"])}</p></li>'
+            for index, part in enumerate(self.data["pages"]["parts"][:4])
         )
         intro = f"""
         <section class="home-intro">
           <div class="wrap">
             <div class="intro-top">
-              <h2 class="statement">인지부터 제어까지, 자율주행의 전&nbsp;과정을 학생이 직접 구현합니다.</h2>
+              <h2 class="statement"{edit(here + "intro_title", "multiline")}>{escape(copy["intro_title"])}</h2>
               <div class="intro-copy">
-                <p>AIV(Autonomous Intelligent Vehicles)는 2023년 문을 연 세종대학교 자율주행 동아리입니다. 1/10 모형차부터 1/2 스케일 레이싱 차량까지 직접 개발해 국내외 대회에 출전합니다.</p>
+                <p{edit(here + "intro_text", "multiline")}>{escape(copy["intro_text"])}</p>
                 <a class="text-arrow" href="about.html">AIV 소개 {icon("arrow")}</a>
               </div>
             </div>
@@ -797,16 +826,16 @@ class SiteBuilder:
             + "</li>"
             for item in awards
         )
-        award_photo = IMAGES.photo("content/activity/DTJ7EZiEw5r/01.webp")
+        award_photo = copy.get("awards_image_photo")
         achievements = f"""
         <section class="band-dark">
           <div class="wrap achievements">
             <div class="achievements-copy">
-              <h2>대회에서 증명한 기록</h2>
-              <ul class="award-list">{award_rows}</ul>
+              <h2{edit(here + "awards_title")}>{escape(copy["awards_title"])}</h2>
+              <ul class="award-list"{edit("settings/history#items", "list")}>{award_rows}</ul>
               <a class="text-arrow light" href="history.html">전체 연혁 보기 {icon("arrow")}</a>
             </div>
-            <div class="achievements-media">{image(award_photo, "2025 자율주행 모빌리티 레이싱 대회 우수상을 받은 AIV 팀", "(max-width: 56rem) 100vw, 40vw")}</div>
+            <div class="achievements-media"{edit(here + "awards_image", "image")}>{image(award_photo, copy["awards_alt"], "(max-width: 56rem) 100vw, 40vw") if award_photo else ""}</div>
           </div>
         </section>"""
         recent_cards = "".join(
@@ -834,13 +863,13 @@ class SiteBuilder:
             <ul class="cards cards-3">{"".join(press_card(item) for item in articles[:3])}</ul>
           </div>
         </section>"""
-        join_photo = IMAGES.photo("content/activity/DaHR-gOE8sR/02.webp")
+        join_photo = copy.get("join_image_photo")
         join = f"""
-        <section class="join">
-          <div class="join-media">{image(join_photo, "", "100vw")}</div>
+        <section class="join"{edit(here + "join_image", "image")}>
+          <div class="join-media">{image(join_photo, "", "100vw") if join_photo else ""}</div>
           <div class="wrap join-copy">
-            <h2>다음 시즌을 함께 달릴 부원을 찾습니다</h2>
-            <p>전공보다 스스로 문제를 풀어 가는 태도를 봅니다. 모집 일정과 지난 공고를 확인해 보세요.</p>
+            <h2{edit(here + "join_title")}>{escape(copy["join_title"])}</h2>
+            <p{edit(here + "join_text", "multiline")}>{escape(copy["join_text"])}</p>
             <a class="btn btn-light" href="recruit.html">모집 안내 보기</a>
           </div>
         </section>"""
@@ -855,28 +884,37 @@ class SiteBuilder:
     def about(self):
         """About menu: introduction, history, people, equipment, rules."""
         data, page, wrap, history = self.data, self.page, self.wrap, self.history
-        team_photo = IMAGES.photo("assets/media/extra/team-test-track")
+        copy = data["pages"]["about"]
+        here = "settings/pages#about."
+        team_photo = copy.get("image_photo")
         parts = "".join(
-            f'<li><strong>{name}</strong><span>{korean}</span><p>{escape(text)}</p></li>' for name, korean, text in PARTS
+            f'<li><strong>{escape(part["name"])}</strong><span>{escape(part["korean"])}</span>'
+            f'<p{edit(f"settings/pages#parts.{index}.text", "multiline")}>{escape(part["text"])}</p></li>'
+            for index, part in enumerate(data["pages"]["parts"])
         )
+        activities = "".join(
+            f'<li><h3{edit(f"{here}activities.{index}.title")}>{escape(item["title"])}</h3>'
+            f'<p{edit(f"{here}activities.{index}.text", "multiline")}>{escape(item["text"])}</p>'
+            f'<a class="text-arrow" href="{target}">{label} {icon("arrow")}</a></li>'
+            for index, (item, (target, label)) in enumerate(zip(
+                copy["activities"], [("activity.html", "활동 기록"), ("seminars.html", "세미나 자료"), ("library.html", "기술 블로그")]
+            ))
+        )
+        careers = "".join(f'<li{edit(f"{here}careers.{index}")}>{escape(item)}</li>' for index, item in enumerate(copy["careers"]))
         advisors = [person for person in data["members"] if person["role"] == "advisor"]
         advisor_text = ", ".join(f'{person["department"]} {person["name"]} 교수' for person in advisors)
         about = page_head("AIV 소개", "about", "about") + wrap(f"""
           <div class="split">
             <div class="split-copy">
-              <h2>자율주행 차량을 직접 만드는 학부 동아리</h2>
-              <p>AIV(에이브)는 Autonomous Intelligent Vehicles의 약자로, 자율주행 차량을 개발하는 세종대학교 학부 동아리입니다. 하드웨어와 소프트웨어 환경 모두에서 자율주행 기술을 직접 구현하는 것을 목표로 합니다.</p>
-              <p>{escape(advisor_text)}의 지도를 받으며, 대회 출전과 정기 세미나, 기술 자료 공유를 중심으로 활동합니다.</p>
+              <h2{edit(here + "title")}>{escape(copy["title"])}</h2>
+              <p{edit(here + "text", "multiline")}>{escape(copy["text"])}</p>
+              <p{edit("settings/members#items", "list")}>{escape(advisor_text)}의 지도를 받으며, 대회 출전과 정기 세미나, 기술 자료 공유를 중심으로 활동합니다.</p>
             </div>
-            <figure class="split-media">{image(team_photo, "주행 시험장 도로 위 AIV 차량 앞에 모인 부원들", "(max-width: 56rem) 100vw, 45vw")}</figure>
+            <figure class="split-media"{edit(here + "image", "image")}>{image(team_photo, copy["image_alt"], "(max-width: 56rem) 100vw, 45vw") if team_photo else ""}</figure>
           </div>
           <section class="block">
             <h2>이렇게 활동합니다</h2>
-            <ul class="trio">
-              <li><h3>프로젝트와 대회</h3><p>1/10, 1/5, 1/2 스케일 차량으로 시뮬레이션과 실차 대회에 출전합니다. 대회마다 미션별 팀을 꾸립니다.</p><a class="text-arrow" href="activity.html">활동 기록 {icon("arrow")}</a></li>
-              <li><h3>정기 세미나</h3><p>2024년 3월부터 프로젝트 중심의 정기 세미나를 운영합니다. 파트별로 공부한 내용을 발표하고 함께 검토합니다.</p><a class="text-arrow" href="seminars.html">세미나 자료 {icon("arrow")}</a></li>
-              <li><h3>기술 공유</h3><p>MathWorks 기술 세미나, MATLAB EXPO 포스터 발표처럼 외부와 교류하며 활동 결과를 공유합니다.</p><a class="text-arrow" href="library.html">기술 블로그 {icon("arrow")}</a></li>
-            </ul>
+            <ul class="trio">{activities}</ul>
           </section>
           <section class="block">
             <h2>다섯 개 파트가 한 대의 차를 움직입니다</h2>
@@ -884,10 +922,7 @@ class SiteBuilder:
           </section>
           <section class="block">
             <h2>졸업 후 진로</h2>
-            <ul class="plain-list">
-              <li>자율주행, 차량 시스템 분야 취업 (HL Klemove, 슈어소프트테크 등)</li>
-              <li>자율주행, AI, 영상처리 분야 대학원 진학 (KAIST, 고려대, GIST, 세종대 등)</li>
-            </ul>
+            <ul class="plain-list">{careers}</ul>
           </section>""")
         page("about", "AIV 소개", about, section="about")
 
@@ -895,7 +930,7 @@ class SiteBuilder:
         timeline = "".join(
             f'<section class="year-block"><h2 class="year">{year}</h2><ol class="timeline">'
             + "".join(
-                f'<li class="{"is-award" if item.get("award") else ""}"><span class="when">{date_range(item) if item.get("date") else "연중"}</span>'
+                f'<li class="{"is-award" if item.get("award") else ""}"{edit(item["target"], "item")}><span class="when">{date_range(item) if item.get("date") else "연중"}</span>'
                 + (f'<span class="what">{link(item["url"], item["title"])}</span>' if item.get("url") else f'<span class="what">{escape(item["title"])}</span>')
                 + "</li>"
                 for item in dated([entry for entry in history if item_year(entry) == year])
@@ -921,7 +956,7 @@ class SiteBuilder:
                 meta = f'<span class="person-meta">{summary}</span>' if summary and role != "alumni" else ""
                 fields = "".join(f"<dt>{label}</dt><dd>{escape(str(person[key]))}</dd>" for key, label in details if person.get(key))
                 cards.append(f"""
-                <li>
+                <li{edit(person["target"], "item")}>
                   <button type="button" class="person" aria-haspopup="dialog" data-dialog="{identifier}">
                     {portrait}<strong>{name}{title}</strong>{meta}
                   </button>
@@ -944,14 +979,19 @@ class SiteBuilder:
             items = [item for item in data["equipment"] if item["group"] == group]
             if group == "차량 플랫폼":
                 cards = "".join(
-                    f'<li class="platform"><div class="platform-media">'
+                    f'<li class="platform"><div class="platform-media"{edit(item["target"] + ".photo", "image")}>'
                     + (image(item["photo"], text(item.get("alt")), "(max-width: 48rem) 100vw, 30vw") if item.get("photo") else "")
-                    + f'</div><h3>{escape(item["title"])}</h3><p>{escape(item["purpose"])}</p></li>'
+                    + f'</div><h3{edit(item["target"] + ".title")}>{escape(item["title"])}</h3>'
+                    f'<p{edit(item["target"] + ".purpose", "multiline")}>{escape(item["purpose"])}</p></li>'
                     for item in items
                 )
                 groups.append(f'<section class="block"><h2>{escape(group)}</h2><ul class="platforms">{cards}</ul></section>')
             else:
-                rows = "".join(f'<dt>{escape(item["title"])}</dt><dd>{escape(item["purpose"])}</dd>' for item in items)
+                rows = "".join(
+                    f'<dt{edit(item["target"] + ".title")}>{escape(item["title"])}</dt>'
+                    f'<dd{edit(item["target"] + ".purpose", "multiline")}>{escape(item["purpose"])}</dd>'
+                    for item in items
+                )
                 groups.append(f'<section class="block"><h2>{escape(group)}</h2><dl class="spec-list">{rows}</dl></section>')
         page("equipment", "보유 장비", page_head("보유 장비", "about", "equipment") + wrap("".join(groups)), section="about")
 
@@ -982,12 +1022,12 @@ class SiteBuilder:
             f'<div class="gen-stack">'
             + "".join(image(photo, "", "12rem") for photo in data["highlights"][gen["folder"]][:3])
             + f'</div><div class="gen-copy"><h2>{gen["number"]}기<span>{gen["year"]}</span></h2>'
-            f'<p>{escape(gen["summary"])}</p><span class="text-arrow">사진 {len(data["highlights"][gen["folder"]])}장 보기 {icon("arrow")}</span></div></a></li>'
+            f'<p{edit(gen["target"] + ".summary", "multiline")}>{escape(gen["summary"])}</p><span class="text-arrow">사진 {len(data["highlights"][gen["folder"]])}장 보기 {icon("arrow")}</span></div></a></li>'
             for gen in generations
         )
         page(
             "generations", "기수별 기록",
-            page_head("기수별 기록", "activity", "generations", "인스타그램 하이라이트에 남긴 기수별 일상과 대회 준비 과정을 모았습니다.")
+            page_head("기수별 기록", "activity", "generations", self.data["pages"]["leads"]["generations"], "settings/pages#leads.generations")
             + wrap(f'<ul class="gen-list">{generation_cards}</ul>'),
             section="activity",
         )
@@ -1041,14 +1081,16 @@ class SiteBuilder:
         projects = self.data["projects"]
         activities = {entry["code"]: entry for entry in self.activities}
         cards = "".join(f"<li>{project_feature(project).replace('<h3>', '<h2>').replace('</h3>', '</h2>')}</li>" for project in projects)
-        page("projects", "프로젝트", page_head("프로젝트", "activity", "projects", "대회마다 풀어야 했던 문제와 부원들이 직접 만든 것을 정리했습니다.") + wrap(
+        page("projects", "프로젝트", page_head("프로젝트", "activity", "projects", self.data["pages"]["leads"]["projects"], "settings/pages#leads.projects") + wrap(
             f'<ul class="project-list">{cards}</ul>' if cards else empty("등록된 프로젝트가 없습니다.")
         ), section="activity")
         for project in projects:
+            target = project["target"]
             facts = "".join(
-                f"<dt>{label}</dt><dd>{escape(value)}</dd>"
-                for label, value in (("대회", project["competition"]), ("기간", project["period"]), ("차량", project["vehicle"]),
-                                     ("결과", project["result"]), ("참여 파트", " · ".join(project["parts"])))
+                f'<dt>{label}</dt><dd{edit(f"{target}#{field}") if field else edit(target, "entry")}>{escape(value)}</dd>'
+                for label, field, value in (("대회", "competition", project["competition"]), ("기간", "period", project["period"]),
+                                            ("차량", "vehicle", project["vehicle"]), ("결과", "result", project["result"]),
+                                            ("참여 파트", "", " · ".join(project["parts"])))
                 if value
             )
             related = [activities[code] for code in project["activities"] if code in activities]
@@ -1069,15 +1111,15 @@ class SiteBuilder:
                 photo = project["cover"]
                 cover = f'<figure class="media-frame project-cover">{image(photo, "", "(max-width: 48rem) 100vw, 46rem", lazy=False)}</figure>'
             meta = " · ".join(part for part in (project["competition"], project["period"]) if part)
-            body = detail_head(project["title"], "projects.html", "프로젝트", escape(meta)) + wrap(f"""
+            body = detail_head(project["title"], "projects.html", "프로젝트", escape(meta), target) + wrap(f"""
             <article class="project">
               <div class="narrow">
-                {f'<p class="detail-lead">{escape(project["summary"])}</p>' if project["summary"] else ""}
+                {f'<p class="detail-lead"{edit(target + "#summary", "multiline")}>{escape(project["summary"])}</p>' if project["summary"] else ""}
                 {f'<dl class="project-facts">{facts}</dl>' if facts else ""}
-                {video or cover}
+                <div{edit(target, "entry")}>{video or cover}</div>
               </div>
-              <div class="narrow prose">{project["body"]}</div>
-              {gallery(project["gallery"], "project", project["title"])}
+              <div class="narrow prose"{edit(target, "entry")}>{project["body"]}</div>
+              <div{edit(target, "entry")}>{gallery(project["gallery"], "project", project["title"])}</div>
               {related_html}
               {links_html}
             </article>""", "detail-body")
@@ -1093,7 +1135,7 @@ class SiteBuilder:
         page("press", "언론 보도", page_head("언론 보도", "news", "press") + wrap(
             f'<ul class="cards cards-2">{"".join(press_card(item) for item in articles)}</ul>'
         ), section="news")
-        page("videos", "영상", page_head("영상", "news", "videos", "인터뷰와 발표 영상은 유튜브에서 재생됩니다.") + wrap(
+        page("videos", "영상", page_head("영상", "news", "videos", self.data["pages"]["leads"]["videos"], "settings/pages#leads.videos") + wrap(
             f'<ul class="cards cards-2">{"".join(press_card(item, video=True) for item in videos)}</ul>'
         ), section="news")
 
@@ -1126,11 +1168,11 @@ class SiteBuilder:
             <article class="post">
               <header class="post-head wrap narrow">
                 <a class="back" href="library.html">{icon("back")}<span>기술 블로그</span></a>
-                <h1>{escape(item["title"])}</h1>
+                <h1{edit(item["target"] + "#title")}>{escape(item["title"])}</h1>
                 {byline}
               </header>
               <div class="wrap post-layout">
-                <div class="post-body prose">{article}</div>
+                <div class="post-body prose"{edit(item["target"], "entry")}>{article}</div>
                 {f'<aside class="post-toc"><h2>목차</h2><ol>{toc}</ol></aside>' if toc else ""}
               </div>
               <footer class="wrap narrow post-foot">
@@ -1140,10 +1182,11 @@ class SiteBuilder:
             </article>"""
             page(item["slug"], item["title"], body, section="library", description=item.get("summary"))
         blog_cards = "".join(
-            f'<li class="blog-card"><a href="{item["slug"]}.html">'
+            f'<li class="blog-card"><a href="{item["slug"]}.html"{edit(item["target"], "entry")}>'
             f'<div class="blog-cover" aria-hidden="true"><span>{escape(item.get("part", "AIV"))}</span></div>'
             f'<div class="card-body"><p class="card-meta"><span>{escape(item.get("author", "AIV"))}</span>{time_label(item.get("date"))}</p>'
-            f'<h2>{escape(item["title"])}</h2><p class="card-text">{escape(item.get("summary", ""))}</p></div></a></li>'
+            f'<h2{edit(item["target"] + "#title")}>{escape(item["title"])}</h2>'
+            f'<p class="card-text"{edit(item["target"] + "#summary", "multiline")}>{escape(item.get("summary", ""))}</p></div></a></li>'
             for item in blog_entries
         )
         page("library", "기술 블로그", page_head("기술 블로그", "library", "library", "부원들이 공부하고 실험한 내용을 글로 정리합니다.") + wrap(
@@ -1158,11 +1201,11 @@ class SiteBuilder:
         )
         seminars = page_head("세미나 자료", "library", "seminars") + wrap(f"""
           <div class="seminar-intro">
-            <p>AIV는 2024년 3월부터 세종대학교 강의실에서 부원 전체가 참여하는 정기 세미나를 열고 있습니다. 공개 가능한 발표 자료를 이곳에 모읍니다.</p>
+            <p{edit("settings/pages#leads.seminars", "multiline")}>{escape(data["pages"]["leads"]["seminars"])}</p>
           </div>
           <h2 class="list-title">AIV 웨비나</h2>
           <ul class="cards cards-3">{seminar_cards}</ul>
-          {f'<h2 class="list-title">발표 파일</h2><ul class="rows">{extra}</ul>' if extra else ''}
+          {f'<h2 class="list-title">발표 파일</h2><ul class="rows"{edit("settings/seminar-files#items", "list")}>{extra}</ul>' if extra else ''}
           <h2 class="list-title">외부 기술 세미나</h2>
           <ul class="event-list">
             <li><span class="when">{time_label("2025-02-20")}</span><span>MathWorks 2차 기술 세미나, RoadRunner 활용 전략과 자율주행 대회를 위한 기술적 접근</span></li>
@@ -1179,7 +1222,7 @@ class SiteBuilder:
             recruitment_content(info, poster_entry)
         ), section="recruit")
         recruit_cards = "".join(
-            f'<li class="poster-card"><a href="{entry_url(entry)}"><div class="poster-media">'
+            f'<li class="poster-card"><a href="{entry_url(entry)}"{edit(entry["target"], "entry")}><div class="poster-media">'
             + (image(entry["coverPhoto"], "", "(max-width: 40rem) 50vw, 18rem") if entry["coverPhoto"] else "")
             + f'</div><p class="card-meta">{time_label(entry["date"])}</p><h2>{escape(entry["title"])}</h2></a></li>'
             for entry in by_kind["recruit"]
@@ -1188,8 +1231,9 @@ class SiteBuilder:
             f'<ul class="poster-grid">{recruit_cards}</ul>'
         ), section="recruit")
         faqs = "".join(
-            f'<details class="faq"><summary><span>{escape(item["question"])}</span><span class="faq-mark" aria-hidden="true"></span></summary><p>{escape(item["answer"])}</p></details>'
-            for item in data["faq"]
+            f'<details class="faq"><summary><span{edit(f"settings/faq#items.{index}.question")}>{escape(item["question"])}</span>'
+            f'<span class="faq-mark" aria-hidden="true"></span></summary><p{edit(f"settings/faq#items.{index}.answer", "multiline")}>{escape(item["answer"])}</p></details>'
+            for index, item in enumerate(data["faq"])
         )
         page("faq", "자주 묻는 질문", page_head("자주 묻는 질문", "recruit", "faq") + wrap(
             f'<div class="faq-list narrow-left">{faqs}</div>' if faqs else empty("등록된 질문이 없습니다.")
@@ -1270,6 +1314,7 @@ def build(output):
 
     texts = {slug + ".html": document for slug, document in pages.items()}
     texts[".nojekyll"] = ""
+    texts["build.json"] = json.dumps({"commit": os.environ.get("GITHUB_SHA", "")})
     texts["admin/config.yml"] = admin_config()
     if SITE_URL:
         today = date.today().isoformat()

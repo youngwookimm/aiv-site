@@ -1,7 +1,9 @@
 # yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
-# AIV site admin page (Sveltia CMS). Docs: https://sveltiacms.app/docs
+# Field schema of the AIV editor (/admin, source in admin-src/), written in the
+# Sveltia/Decap CMS config format so it stays readable by those tools too.
+# The editor reads: backend.repo/branch, collections (folder, slug, fields,
+# preview_path, thumbnail) and the settings files under the "site" collection.
 # Only people with write access to the GitHub repository can sign in and save.
-# build.py adds site_url for the deployed address; locally the CMS uses its own origin.
 
 backend:
   name: github
@@ -348,6 +350,61 @@ collections:
     editor:
       preview: false
     files:
+      - name: pages
+        label: 페이지 문구 (홈·소개)
+        file: content/settings/pages.json
+        media_folder: /content/images/pages
+        description: 홈 화면과 동아리 소개 페이지의 제목, 소개 글, 사진입니다. '페이지에서 바로 고치기'에서 글자를 눌러 고쳐도 됩니다.
+        fields:
+          - name: home
+            label: 홈 화면
+            widget: object
+            fields:
+              - { name: hero_title, label: 대문 제목, widget: string }
+              - { name: hero_text, label: 대문 소개 글, widget: text }
+              - { name: intro_title, label: 소개 제목, widget: string }
+              - { name: intro_text, label: 소개 글, widget: text }
+              - { name: awards_title, label: 수상 기록 제목, widget: string }
+              - { name: awards_image, label: 수상 기록 사진, widget: image, choose_url: false }
+              - { name: awards_alt, label: 수상 기록 사진 설명, widget: string, hint: 사진을 볼 수 없는 사람에게 읽어 주는 설명입니다. }
+              - { name: join_title, label: 모집 안내 제목, widget: string }
+              - { name: join_text, label: 모집 안내 글, widget: text }
+              - { name: join_image, label: 모집 안내 사진, widget: image, choose_url: false }
+          - name: parts
+            label: 파트 소개
+            widget: list
+            summary: '{{name}} · {{korean}}'
+            fields:
+              - { name: name, label: 영문 이름, widget: string }
+              - { name: korean, label: 한글 이름, widget: string }
+              - { name: text, label: 설명, widget: text }
+          - name: about
+            label: 동아리 소개 페이지
+            widget: object
+            fields:
+              - { name: title, label: 제목, widget: string }
+              - { name: text, label: 소개 글, widget: text }
+              - { name: image, label: 사진, widget: image, choose_url: false }
+              - { name: image_alt, label: 사진 설명, widget: string }
+              - name: activities
+                label: 주요 활동
+                widget: list
+                summary: '{{title}}'
+                fields:
+                  - { name: title, label: 제목, widget: string }
+                  - { name: text, label: 설명, widget: text }
+              - name: careers
+                label: 진로
+                widget: list
+                field: { name: item, label: 항목, widget: string }
+          - name: leads
+            label: 메뉴별 첫 문장
+            widget: object
+            fields:
+              - { name: projects, label: 프로젝트, widget: text }
+              - { name: generations, label: 기수 소개, widget: text }
+              - { name: videos, label: 영상, widget: text }
+              - { name: seminars, label: 세미나, widget: text }
       - name: recruitment
         label: 모집 안내 (현재 모집)
         file: content/settings/recruitment.json

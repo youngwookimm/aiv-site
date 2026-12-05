@@ -1,0 +1,57 @@
+// The editing schema lives in admin/config.yml (collections, settings files,
+// field labels, hints). This module turns it into what the views need.
+import { load as loadYAML } from 'js-yaml'
+
+const ICONS = { activity: 'car', projects: 'flag', blog: 'pen', seminars: 'slides', news: 'bell', recruit: 'users' }
+
+export async function loadSchema() {
+  const response = await fetch('config.yml', { cache: 'no-store' })
+  if (!response.ok) throw new Error('편집 설정(config.yml)을 불러오지 못했습니다.')
+  const config = loadYAML(await response.text())
+  const collections = config.collections.filter((item) => item.folder).map((item) => ({ ...item, icon: ICONS[item.name] || 'file' }))
+  const site = config.collections.find((item) => item.files)
+  const settings = (site?.files || []).map((item) => ({ ...item, key: item.file.replace(/^content\//, '').replace(/\.json$/, '') }))
+  return { config, collections, settings, backend: config.backend }
+}
+
+/** Collection that a content path belongs to, e.g. content/activity/x/index.md -> activity */
+export function collectionOf(schema, path) {
+  return schema.collections.find((item) => path.startsWith(item.folder + '/'))
+}
+
+export function settingOf(schema, key) {
+  return schema.settings.find((item) => item.key === key || item.file === key)
+}
+
+export function entryPath(collection, slug) {
+  return `${collection.folder}/${slug}/index.md`
+}
+
+export function entryPage(collection, slug) {
+  return (collection.preview_path || '').replace('{{slug}}', slug)
+}
+
+/** Field definitions by name for a collection or a settings file. */
+export function fieldMap(fields) {
+  return Object.fromEntries((fields || []).map((field) => [field.name, field]))
+}
+
+/** Where uploaded images of a settings file go, as a repository folder. */
+export function mediaFolder(setting) {
+  const folder = setting?.media_folder || '/content/images'
+  return folder.replace(/^\//, '')
+}
+
+/** Human label of a content path, for the list of changes. */
+export function describePath(schema, path) {
+  const collection = collectionOf(schema, path)
+  if (collection) {
+    const rest = path.slice(collection.folder.length + 1)
+    const [slug, ...file] = rest.split('/')
+    return { group: collection.label, name: slug, file: file.join('/'), collection, slug }
+  }
+  const setting = schema.settings.find((item) => item.file === path)
+  if (setting) return { group: '사이트 정보', name: setting.label, file: '', setting }
+  const name = path.replace(/^content\//, '')
+  return { group: '파일', name, file: '' }
+}
