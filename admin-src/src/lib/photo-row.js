@@ -14,6 +14,7 @@
 // photo of another row, or between paragraphs to stand on their own.
 import { $ctx, $nodeSchema, $prose, $remark, $view } from '@milkdown/kit/utils'
 import { Plugin, PluginKey, NodeSelection } from '@milkdown/kit/prose/state'
+import { Decoration, DecorationSet } from '@milkdown/kit/prose/view'
 import { commandsCtx, editorViewCtx } from '@milkdown/kit/core'
 import { clearTextInCurrentBlockCommand } from '@milkdown/kit/preset/commonmark'
 
@@ -503,8 +504,12 @@ class PhotoRowView {
     document.body.append(ghost, marker)
     document.body.classList.add('aiv-moving-photo')
     let target = null
+    let last = null
+    let frame = 0
+    const scroller = scrollParent(view.dom)
 
     const place = (x, y) => {
+      last = { x, y }
       ghost.style.transform = `translate(${x + 12}px, ${y + 12}px)`
       target = this.dropTarget(x, y)
       if (!target) {
@@ -516,9 +521,29 @@ class PhotoRowView {
       marker.classList.toggle('vertical', target.kind === 'row')
     }
 
+    // near the top or bottom edge the page scrolls by itself, so a photo can travel
+    // to a row that is off screen (Notion does the same)
+    const EDGE = 80
+    const tick = () => {
+      frame = requestAnimationFrame(tick)
+      if (!last) return
+      const box = scroller === document.scrollingElement ? { top: 0, bottom: innerHeight } : scroller.getBoundingClientRect()
+      const top = Math.max(box.top, 0)
+      const bottom = Math.min(box.bottom, innerHeight)
+      let speed = 0
+      if (last.y < top + EDGE) speed = -Math.ceil(((top + EDGE - last.y) / EDGE) * 18)
+      else if (last.y > bottom - EDGE) speed = Math.ceil(((last.y - (bottom - EDGE)) / EDGE) * 18)
+      if (!speed) return
+      const before = scroller.scrollTop
+      scroller.scrollTop += speed
+      if (scroller.scrollTop !== before) place(last.x, last.y)
+    }
+    frame = requestAnimationFrame(tick)
+
     return {
       move: place,
       finish: (drop) => {
+        cancelAnimationFrame(frame)
         ghost.remove()
         marker.remove()
         document.body.classList.remove('aiv-moving-photo')
@@ -548,24 +573,7 @@ class PhotoRowView {
       }
     }
     // between blocks: the photo stands on its own there
-    let best = null
-    view.state.doc.forEach((node, offset) => {
-      const dom = view.nodeDOM(offset)
-      if (!(dom instanceof HTMLElement)) return
-      const rect = dom.getBoundingClientRect()
-      const distance = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0
-      if (!best || distance < best.distance) best = { node, offset, rect, distance }
-    })
-    if (!best) return null
-    const before = y < best.rect.top + best.rect.height / 2
-    const pos = before ? best.offset : best.offset + best.node.nodeSize
-    const line = before ? best.rect.top - 4 : best.rect.bottom + 4
-    const area = view.dom.getBoundingClientRect()
-    return {
-      kind: 'block',
-      pos,
-      marker: { left: `${area.left}px`, top: `${line - 2}px`, width: `${area.width}px`, height: '4px' },
-    }
+    return blockGap(view, y)
   }
 
   // ------------------------------------------------------------ PM hooks
@@ -608,6 +616,36 @@ class PhotoRowView {
   destroy() {
     this.dom.aivRow = null
   }
+}
+
+/** The gap between top-level blocks nearest to height y: where a photo dropped there goes. */
+function blockGap(view, y) {
+  let best = null
+  view.state.doc.forEach((node, offset) => {
+    const dom = view.nodeDOM(offset)
+    if (!(dom instanceof HTMLElement)) return
+    const rect = dom.getBoundingClientRect()
+    const distance = y < rect.top ? rect.top - y : y > rect.bottom ? y - rect.bottom : 0
+    if (!best || distance < best.distance) best = { node, offset, rect, distance }
+  })
+  if (!best) return null
+  const before = y < best.rect.top + best.rect.height / 2
+  const pos = before ? best.offset : best.offset + best.node.nodeSize
+  const line = before ? best.rect.top - 4 : best.rect.bottom + 4
+  const area = view.dom.getBoundingClientRect()
+  return {
+    kind: 'block',
+    pos,
+    marker: { left: `${area.left}px`, top: `${line - 2}px`, width: `${area.width}px`, height: '4px' },
+  }
+}
+
+function scrollParent(node) {
+  for (let element = node.parentElement; element; element = element.parentElement) {
+    const { overflowY } = getComputedStyle(element)
+    if (/(auto|scroll)/.test(overflowY) && element.scrollHeight > element.clientHeight) return element
+  }
+  return document.scrollingElement || document.documentElement
 }
 
 /** Take photo `index` out of `source` and put it at `target` in one undoable step. */
@@ -681,4 +719,104 @@ export function insertPhotoRow(ctx) {
   input.click()
 }
 
-export const photoRow = [photoRowConfig, remarkPhotoRow, photoRowSchema, photoRowView, adoptImages].flat()
+// ----------------------------------------- photo files dropped on the text
+// The editor's own handling puts a dropped photo where the caret lands, splitting the
+// paragraph in two. Here a photo file dropped anywhere in the text (not on a row: the
+// row takes it beside its photos) goes between paragraphs like any other block, as in
+// Notion, with a line showing where; several files at once make one row.
+const pendingKey = new PluginKey('aivPhotoDrop')
+const imageFiles = (dataTransfer) =>
+  [...(dataTransfer?.files || [])].filter((file) => /^image\//.test(file.type) || /\.hei[cf]$/i.test(file.name))
+
+const dropFiles = $prose((ctx) => new Plugin({
+  key: pendingKey,
+  state: {
+    init: () => [],
+    // each upload in progress keeps its place while the text around it changes
+    apply: (tr, pending) => {
+      const meta = tr.getMeta(pendingKey)
+      let next = pending.map((item) => ({ ...item, pos: tr.mapping.map(item.pos, -1) }))
+      if (meta?.add) next = [...next, meta.add]
+      if (meta?.remove) next = next.filter((item) => item.id !== meta.remove)
+      return next
+    },
+  },
+  props: {
+    decorations: (state) => {
+      const pending = pendingKey.getState(state)
+      if (!pending.length) return null
+      return DecorationSet.create(state.doc, pending.map((item) => Decoration.widget(item.pos, () => {
+        const note = el('div', 'aiv-uploading')
+        note.textContent = `사진 ${item.count}장 올리는 중…`
+        return note
+      }, { key: item.id, side: -1 })))
+    },
+  },
+  view: (view) => {
+    const marker = el('div', 'aiv-drop-marker')
+    marker.hidden = true
+    document.body.append(marker)
+    const overRow = (event) => event.target instanceof Element && event.target.closest('.aiv-row')
+    const wanted = (event) => event.dataTransfer?.types?.includes('Files') && !overRow(event) && ctx.get(photoRowConfig.key).upload
+    const over = (event) => {
+      if (!wanted(event)) {
+        marker.hidden = true
+        return
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      const gap = blockGap(view, event.clientY)
+      marker.hidden = !gap
+      if (gap) Object.assign(marker.style, gap.marker)
+    }
+    const leave = (event) => {
+      if (!view.dom.contains(event.relatedTarget)) marker.hidden = true
+    }
+    const drop = async (event) => {
+      marker.hidden = true
+      if (!wanted(event)) return
+      const files = imageFiles(event.dataTransfer)
+      if (!files.length) return
+      event.preventDefault()
+      event.stopPropagation()
+      const gap = blockGap(view, event.clientY)
+      const id = `drop-${Date.now()}-${Math.random()}`
+      const start = gap ? gap.pos : view.state.doc.content.size
+      view.dispatch(view.state.tr.setMeta(pendingKey, { add: { id, pos: start, count: files.length } }).setMeta('addToHistory', false))
+      const upload = ctx.get(photoRowConfig.key).upload
+      const photos = []
+      for (const file of files) {
+        try {
+          const src = await upload(file)
+          if (src) photos.push({ src, alt: '', caption: '', width: null })
+        } catch {
+          /* the upload already showed why */
+        }
+      }
+      if (view.isDestroyed) return
+      const item = pendingKey.getState(view.state).find((entry) => entry.id === id)
+      const tr = view.state.tr.setMeta(pendingKey, { remove: id })
+      if (item && photos.length) {
+        const type = view.state.schema.nodes[NODE]
+        const $pos = view.state.doc.resolve(Math.min(item.pos, view.state.doc.content.size))
+        // the place may now be inside a paragraph someone typed into: go to the edge of its top block
+        const at = $pos.depth ? $pos.before(1) : $pos.pos
+        tr.insert(at, chunk(photos).map((row) => type.create({ photos: row })))
+      }
+      view.dispatch(tr.scrollIntoView())
+    }
+    view.dom.addEventListener('dragover', over, true)
+    view.dom.addEventListener('dragleave', leave, true)
+    view.dom.addEventListener('drop', drop, true)
+    return {
+      destroy: () => {
+        view.dom.removeEventListener('dragover', over, true)
+        view.dom.removeEventListener('dragleave', leave, true)
+        view.dom.removeEventListener('drop', drop, true)
+        marker.remove()
+      },
+    }
+  },
+}))
+
+export const photoRow = [photoRowConfig, remarkPhotoRow, photoRowSchema, photoRowView, adoptImages, dropFiles].flat()
