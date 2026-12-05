@@ -168,6 +168,12 @@
   async function publish() {
     await flushSaves()
     app.repo.dropStrayUploads()
+    if (!app.repo.changes().length) {
+      // only a photo that was added and taken out again: nothing is left to save
+      open = false
+      toast('저장할 변경이 없습니다.')
+      return
+    }
     await check()
     if (problems.length) return
     busy = true
