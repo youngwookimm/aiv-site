@@ -35,7 +35,7 @@ WATCH = [ROOT / "content", ROOT / "admin", ROOT / "assets", ROOT / "sitegen", RO
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
 TOKEN = secrets.token_urlsafe(32)
 HOSTS = {f"localhost:{PORT}", f"127.0.0.1:{PORT}"}
-WRITABLE = re.compile(r"content/(?:[\w가-힣.-]+/)*[\w가-힣-][\w가-힣.-]*\.(?:md|json|webp|jpe?g|png|gif|mp4|pdf)")
+WRITABLE = re.compile(r"content/(?:[\w가-힣.-]+/)*[\w가-힣-][\w가-힣.-]*\.(?:md|json|webp|jpe?g|png|gif|mp4|pdf)", re.IGNORECASE)
 MAX_BODY = 200 * 1024 * 1024
 
 state = {"version": 0, "building": False, "error": ""}
@@ -45,11 +45,17 @@ build_lock = threading.Lock()
 def snapshot():
     found = {}
     for path in WATCH:
-        files = [path] if path.is_file() else path.rglob("*")
+        try:
+            files = [path] if path.is_file() else list(path.rglob("*"))
+        except OSError:  # a folder vanished mid-walk (Drive sync, git checkout); look again next tick
+            continue
         for file in files:
-            if file.is_file() and not file.name.endswith(".tmp"):
-                stat = file.stat()
-                found[file] = (stat.st_mtime_ns, stat.st_size)
+            try:
+                if file.is_file() and not file.name.endswith(".tmp"):
+                    stat = file.stat()
+                    found[file] = (stat.st_mtime_ns, stat.st_size)
+            except OSError:
+                continue
     return found
 
 
@@ -77,7 +83,11 @@ def watch():
         if current != last:
             time.sleep(0.8)  # let the editor finish writing every file of the save
             last = snapshot()
-            rebuild()
+            try:
+                rebuild()
+            except Exception as error:  # the watcher thread must survive a failed build
+                state["building"] = False
+                print(f"[미리보기] 다시 만들지 못했습니다: {error}", flush=True)
 
 
 def content_path(path):

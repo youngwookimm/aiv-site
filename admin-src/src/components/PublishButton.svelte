@@ -1,12 +1,14 @@
 <script>
   import Icon from './Icon.svelte'
-  import { app, toast } from '../lib/app.svelte.js'
-  import { describePath } from '../lib/schema.js'
+  import { app, flushSaves, navigate, toast } from '../lib/app.svelte.js'
+  import { describePath, validate } from '../lib/schema.js'
+  import { parseEntry } from '../lib/util.js'
   import { ConflictError, siteRoot } from '../lib/backend.js'
 
   let open = $state(false)
   let message = $state('')
   let busy = $state(false)
+  let problems = $state([]) // [{ where, label, message, href }]
 
   const changes = $derived(app.repo.changes())
   const local = app.backend.kind === 'local'
@@ -41,9 +43,48 @@
     return `[관리자] ${first} ${kindLabel(groups[0].kind)}${groups.length > 1 ? ` 외 ${groups.length - 1}건` : ''}`
   }
 
-  function openDialog() {
+  async function openDialog() {
+    await flushSaves()
     message = defaultMessage()
     open = true
+  }
+
+  // what would break the build: checked whenever the dialog is open and the drafts change
+  async function check() {
+    const found = []
+    for (const change of app.repo.changes()) {
+      if (change.kind === 'deleted' || change.binary) continue
+      const info = describePath(app.schema, change.path)
+      const text = await app.repo.text(change.path)
+      if (text == null) continue
+      try {
+        if (info.collection && change.path.endsWith('/index.md')) {
+          const { meta } = parseEntry(text)
+          for (const problem of validate(info.collection.fields, meta))
+            found.push({ where: meta.title || info.slug, ...problem, href: `#/c/${info.collection.name}/${encodeURIComponent(info.slug)}` })
+        } else if (info.setting) {
+          for (const problem of validate(info.setting.fields, JSON.parse(text)))
+            found.push({ where: info.setting.label.replace(/\s*\(.*\)$/, ''), ...problem, href: `#/s/${info.setting.key.replace('settings/', '')}` })
+        }
+      } catch (error) {
+        found.push({ where: info.name, label: '파일', message: `읽을 수 없습니다: ${error.message}`, href: '' })
+      }
+    }
+    problems = found
+  }
+
+  $effect(() => {
+    void app.repo.rev
+    if (open) check()
+  })
+
+  // nothing left to publish after undoing the last change: close the dialog
+  $effect(() => {
+    if (open && !busy && !changes.length) open = false
+  })
+
+  function closeOnEscape(event) {
+    if (open && event.key === 'Escape' && !busy) open = false
   }
 
   async function waitForSite(result) {
@@ -79,6 +120,9 @@
   }
 
   async function publish() {
+    await flushSaves()
+    await check()
+    if (problems.length) return
     busy = true
     try {
       const result = await app.repo.publish(message.trim() || defaultMessage())
@@ -94,6 +138,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={closeOnEscape} />
 
 <div class="publish">
   {#if app.pendingBuild}
@@ -123,6 +169,19 @@
             </li>
           {/each}
         </ul>
+        {#if problems.length}
+          <div class="problems" role="alert">
+            <p><strong>고칠 곳이 있어 {local ? '저장' : '게시'}할 수 없습니다.</strong> 그대로 올리면 사이트를 만들다 멈출 수 있습니다.</p>
+            <ul>
+              {#each problems as problem, index (index)}
+                <li>
+                  {#if problem.href}<a href={problem.href} onclick={() => (open = false)}>{problem.where}</a>{:else}{problem.where}{/if}
+                  · {problem.label}: {problem.message}
+                </li>
+              {/each}
+            </ul>
+          </div>
+        {/if}
         {#if !local}
           <label class="field">
             <span class="field-label">변경 설명 <span class="optional">기록에 남습니다</span></span>
@@ -132,7 +191,7 @@
       </div>
       <div class="dialog-foot">
         <button class="btn ghost" onclick={() => (open = false)}>닫기</button>
-        <button class="btn primary" onclick={publish} disabled={busy || !groups.length}>
+        <button class="btn primary" onclick={publish} disabled={busy || !groups.length || problems.length > 0}>
           {busy ? (local ? '저장하는 중…' : '게시하는 중…') : local ? '저장' : '게시'}
         </button>
       </div>
@@ -147,6 +206,9 @@
   .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent); animation: spin 800ms linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .sub { margin-top: .35rem; font-size: 13px; }
+  .problems { padding: .75rem .9rem; border-radius: var(--radius); background: var(--danger-soft); color: var(--danger); font-size: 13px; display: grid; gap: .35rem; }
+  .problems ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .2rem; }
+  .problems a { color: inherit; font-weight: 600; }
   .change-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); }
   .change-list li { display: flex; align-items: center; gap: .6rem; padding: .55rem .5rem .55rem .75rem; }
   .change-list li + li { border-top: 1px solid var(--line); }

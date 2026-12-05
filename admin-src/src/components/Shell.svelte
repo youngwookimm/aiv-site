@@ -5,6 +5,7 @@
   import EntryEditor from './EntryEditor.svelte'
   import SettingView from './SettingView.svelte'
   import { app, navigate } from '../lib/app.svelte.js'
+  import { storage } from '../lib/repo.svelte.js'
 
   let { onsignout } = $props()
 
@@ -14,6 +15,18 @@
   function count(collection) {
     void app.repo.rev
     return app.repo.list(collection.folder + '/').filter((path) => path.endsWith('/index.md')).length
+  }
+
+  // a mark beside menu items with changes that are not published yet
+  function changed(prefix) {
+    void app.repo.rev
+    for (const path of app.repo.drafts.keys()) if (path.startsWith(prefix)) return true
+    return false
+  }
+
+  // this browser could not keep drafts (private window): warn before the tab closes
+  function beforeUnload(event) {
+    if (!storage.ok && app.repo.drafts.size) event.preventDefault()
   }
 
   const settingGroups = [
@@ -32,6 +45,8 @@
   })
 </script>
 
+<svelte:window onbeforeunload={beforeUnload} />
+
 <div class="shell" class:menu-open={menuOpen}>
   <aside class="sidebar" aria-label="편집 메뉴">
     <div class="brand">
@@ -48,7 +63,9 @@
       <p class="nav-group">글</p>
       {#each schema.collections as collection (collection.name)}
         <a class="nav-item" href={`#/c/${collection.name}`} aria-current={(route.view === 'list' || route.view === 'entry') && route.collection === collection.name ? 'page' : undefined}>
-          <Icon name={collection.icon} /> <span>{collection.label}</span> <span class="count">{count(collection)}</span>
+          <Icon name={collection.icon} /> <span>{collection.label}</span>
+          {#if changed(collection.folder + '/')}<span class="changed" title="게시하지 않은 변경이 있습니다"></span>{/if}
+          <span class="count">{count(collection)}</span>
         </a>
       {/each}
 
@@ -58,7 +75,7 @@
           {@const item = setting(key)}
           {#if item}
             <a class="nav-item" href={`#/s/${key.replace('settings/', '')}`} aria-current={route.view === 'setting' && route.key === key ? 'page' : undefined}>
-              <span class="dot"></span> <span>{item.label.replace(/\s*\(.*\)$/, '')}</span>
+              <span class="dot" class:has-changes={changed(`content/${key}.json`)} title={changed(`content/${key}.json`) ? '게시하지 않은 변경이 있습니다' : undefined}></span> <span>{item.label.replace(/\s*\(.*\)$/, '')}</span>
             </a>
           {/if}
         {/each}
@@ -114,6 +131,8 @@
   .count { color: var(--faint); font-size: 12px; flex: 0 !important; }
   .dot { width: 16px; display: grid; place-items: center; flex: 0 0 16px !important; }
   .dot::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
+  .dot.has-changes::before { width: 7px; height: 7px; background: var(--warn); }
+  .changed { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); flex: 0 0 7px !important; }
   .account { display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem; border-top: 1px solid var(--line); }
   .account-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--sunken); color: var(--muted); flex-shrink: 0; }
   .avatar { border-radius: 50%; flex-shrink: 0; }

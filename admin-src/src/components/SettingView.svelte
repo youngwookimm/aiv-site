@@ -23,7 +23,7 @@
   async function load() {
     try {
       const text = await app.repo.text(path)
-      written = text || ''
+      written = (text || '').replace(/\r/g, '')
       value = text ? JSON.parse(text) : {}
     } catch (problem) {
       error = problem.message
@@ -35,8 +35,9 @@
   $effect(() => {
     void app.repo.rev
     app.repo.text(path).then((text) => {
-      if (text != null && text !== written) {
-        written = text
+      // the file may use CRLF while the editor writes LF; only a real change reloads the form
+      if (text != null && text.replace(/\r/g, '') !== written) {
+        written = text.replace(/\r/g, '')
         value = JSON.parse(text)
       }
     })

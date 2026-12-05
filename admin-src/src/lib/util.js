@@ -76,12 +76,31 @@ export function fillTemplate(template, values) {
   }).replace(/^[\s·]+|[\s·]+$/g, '')
 }
 
+/** Delayed call with .flush() (run a pending call now) and .cancel() (drop it). */
 export function debounce(fn, wait) {
-  let timer
-  return (...args) => {
-    clearTimeout(timer)
-    timer = setTimeout(() => fn(...args), wait)
+  let timer = null
+  let pending = null
+  const run = () => {
+    timer = null
+    const args = pending
+    pending = null
+    return args ? fn(...args) : undefined
   }
+  const debounced = (...args) => {
+    pending = args
+    clearTimeout(timer)
+    timer = setTimeout(run, wait)
+  }
+  debounced.flush = () => {
+    clearTimeout(timer)
+    return run()
+  }
+  debounced.cancel = () => {
+    clearTimeout(timer)
+    timer = null
+    pending = null
+  }
+  return debounced
 }
 
 export function plural(count, word) {

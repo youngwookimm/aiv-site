@@ -77,7 +77,11 @@
     onchange(next)
   }
 
+  const atMin = $derived(field.min != null && list.length <= field.min)
+  const atMax = $derived(field.max != null && list.length >= field.max)
+
   function remove(index) {
+    if (atMin) return
     open = new Set()
     onchange(list.filter((_, i) => i !== index))
   }
@@ -87,6 +91,10 @@
     if (target < 0 || target >= list.length) return
     const next = [...list]
     ;[next[index], next[target]] = [next[target], next[index]]
+    // the expanded state follows the items, not the positions
+    const swapped = new Set()
+    for (const i of open) swapped.add(i === index ? target : i === target ? index : i)
+    open = swapped
     onchange(next)
   }
 
@@ -102,7 +110,7 @@
     <span class="field-label">{field.label}</span>
     <span class="faint count">{list.length}개</span>
     <span class="spacer"></span>
-    <button type="button" class="btn small" onclick={add}><Icon name="plus" size={14} /> 추가</button>
+    <button type="button" class="btn small" onclick={add} disabled={atMax}><Icon name="plus" size={14} /> 추가</button>
   </div>
   {#if field.hint}<p class="hint">{field.hint}</p>{/if}
 
@@ -111,8 +119,9 @@
       {#if single}
         <div class="item simple">
           <input class="input" value={item ?? ''} oninput={(event) => onchange(list.map((old, i) => (i === index ? event.currentTarget.value : old)))} />
-          <button type="button" class="icon-btn" aria-label="위로" onclick={() => move(index, -1)} disabled={index === 0}><Icon name="back" size={14} /></button>
-          <button type="button" class="icon-btn" aria-label="지우기" onclick={() => remove(index)}><Icon name="trash" size={14} /></button>
+          <button type="button" class="icon-btn" aria-label="위로" title="위로" onclick={() => move(index, -1)} disabled={index === 0}><Icon name="up" size={14} /></button>
+          <button type="button" class="icon-btn" aria-label="아래로" title="아래로" onclick={() => move(index, 1)} disabled={index === list.length - 1}><Icon name="down" size={14} /></button>
+          <button type="button" class="icon-btn" aria-label="지우기" title="지우기" onclick={() => remove(index)} disabled={atMin}><Icon name="trash" size={14} /></button>
         </div>
       {:else}
         <div class="item" class:open={open.has(index)} class:focused={index === focusIndex}>
@@ -132,7 +141,7 @@
                 <button type="button" class="btn ghost small" onclick={() => move(index, -1)} disabled={index === 0}>위로</button>
                 <button type="button" class="btn ghost small" onclick={() => move(index, 1)} disabled={index === list.length - 1}>아래로</button>
                 <span class="spacer"></span>
-                <button type="button" class="btn danger small" onclick={() => remove(index)}><Icon name="trash" size={14} /> 이 항목 지우기</button>
+                <button type="button" class="btn danger small" onclick={() => remove(index)} disabled={atMin} title={atMin ? `최소 ${field.min}개는 있어야 합니다` : ''}><Icon name="trash" size={14} /> 이 항목 지우기</button>
               </div>
             </div>
           {/if}

@@ -7,7 +7,7 @@
 
   const local = Boolean(localToken())
   let token = $state('')
-  let remember = $state(true)
+  let remember = $state(false)
   let busy = $state('')
   let error = $state(initialError)
   let showHelp = $state(false)

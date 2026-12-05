@@ -12,10 +12,11 @@
   let query = $state('')
   let open = $state(false)
 
-  $effect(() => {
-    void app.repo.rev
+  // read once (and again when the picker opens), not on every edit elsewhere in the form
+  function refresh() {
     if (collection) loadEntries(collection).then((found) => (entries = found))
-  })
+  }
+  refresh()
 
   const selected = $derived(field.multiple ? (Array.isArray(value) ? value : []) : value ? [value] : [])
   const byslug = $derived(new Map(entries.map((entry) => [entry.slug, entry])))
@@ -58,7 +59,7 @@
     <div class="search">
       <Icon name="search" size={14} />
       <input class="input" placeholder={`${collection?.label || ''}에서 찾기`} bind:value={query}
-        onfocus={() => (open = true)} onblur={() => setTimeout(() => (open = false), 150)} />
+        onfocus={() => { open = true; refresh() }} onblur={() => setTimeout(() => (open = false), 150)} />
     </div>
     {#if open && matches.length}
       <ul class="options" role="listbox">

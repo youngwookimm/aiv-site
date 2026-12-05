@@ -60,8 +60,9 @@ export function fromEditor(markdown) {
     unescapeTilde(part)
       .replace(/\\\[([^\]\n]*)\](?!\()/g, '[$1]') // "\[대회명]" -> "[대회명]" when it is not a link
       .replace(/<(https?:\/\/[^\s<>]+)>/g, '$1') // <https://...> -> bare link
+      .replace(/<br\s*\/?>/g, '\n') // a hard break the editor wrote as HTML (code keeps its own <br>)
   text = mapOutsideCode(text, (line) =>
     mapOutsideInlineCode(line.replace(/\\$/, '').replace(/ {2,}$/, ''), tidy).replace(/^(\s*)\* /, '$1- '),
   )
-  return text.replace(/<br\s*\/?>/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+  return text.replace(/\n{3,}/g, '\n\n').trim()
 }

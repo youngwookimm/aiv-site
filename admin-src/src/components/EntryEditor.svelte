@@ -6,7 +6,8 @@
   import Field from './fields/Field.svelte'
   import GalleryField from './fields/GalleryField.svelte'
   import ImageField from './fields/ImageField.svelte'
-  import { app, navigate, previewURL, toast } from '../lib/app.svelte.js'
+  import { onDestroy } from 'svelte'
+  import { app, navigate, pendingSaves, previewURL, toast } from '../lib/app.svelte.js'
   import { entryPage, entryPath } from '../lib/schema.js'
   import { debounce, shortId, today } from '../lib/util.js'
   import { imagePath } from '../lib/uploads.js'
@@ -39,7 +40,7 @@
   const skip = new Set(['title', 'body', 'cover', galleryField?.name, ...mediaNames])
   const properties = fields.filter((field) => !skip.has(field.name) && field.widget !== 'hidden')
   // the first few properties are always visible; rarely used ones fold away
-  const rare = new Set(['instagram', 'order', 'note', 'end', 'links', 'author'])
+  const rare = new Set(['instagram', 'order', 'note', 'links', 'author'])
   const mainProps = properties.filter((field) => !rare.has(field.name))
   const moreProps = properties.filter((field) => rare.has(field.name))
 
@@ -105,6 +106,11 @@
     // the address bar points at the real post from now on, so reloading keeps the draft
     if (isNew && location.hash.endsWith('/new')) history.replaceState(null, '', `#/c/${collection.name}/${encodeURIComponent(slug)}`)
   }, 250)
+  pendingSaves.add(save)
+  onDestroy(() => {
+    save.flush() // leaving the page right after typing keeps the last keystrokes
+    pendingSaves.delete(save)
+  })
 
   function set(name, value) {
     meta = { ...meta, [name]: value }
@@ -119,10 +125,17 @@
   function checkSlug(value) {
     slugError = ''
     const pattern = collection.slug?.pattern
+    if (value === slug) return
     if (pattern && !new RegExp(pattern[0]).test(value)) slugError = pattern[1]
     else if (app.repo.exists(entryPath(collection, value))) slugError = '이미 있는 주소입니다.'
-    if (!slugError) slug = value
+    if (slugError) return
+    // what was already saved under the old address (text and uploaded photos) moves along
+    save.flush()
+    app.repo.moveFolder(folder, `${collection.folder}/${value}`)
+    slug = value
+    if (location.hash.includes('/c/')) history.replaceState(null, '', `#/c/${collection.name}/${encodeURIComponent(value)}`)
   }
+  const [slugBefore = '', slugAfter = ''] = (collection.preview_path || '{{slug}}').split('{{slug}}')
 
   function isUnused(name) {
     const inMeta = JSON.stringify(meta).includes(`"${name}"`)
@@ -130,6 +143,7 @@
   }
 
   function remove() {
+    save.cancel() // a pending save must not bring the post back
     const published = app.repo.files.has(path)
     for (const file of app.repo.list(folder + '/')) app.repo.remove(file)
     confirmDelete = false
@@ -148,6 +162,28 @@
   const published = $derived((void app.repo.rev, app.repo.files.has(path)))
   const context = $derived({ folder, isUnused })
 
+  function onKey(event) {
+    if (event.key !== 'Escape') return
+    if (confirmDelete) confirmDelete = false
+    else if (menu) menu = false
+  }
+  function outside(event) {
+    if (menu && !event.target.closest?.('.menu-wrap')) menu = false
+  }
+
+  // grow the title box with its text (field-sizing is not in every browser yet)
+  function autosize(element) {
+    const fit = () => {
+      element.style.height = 'auto'
+      element.style.height = element.scrollHeight + 'px'
+    }
+    fit()
+    element.addEventListener('input', fit)
+    const observer = new ResizeObserver(fit)
+    observer.observe(element.parentElement)
+    return { destroy: () => observer.disconnect() }
+  }
+
   function focusBody(event) {
     if (event.key === 'Enter' && !event.isComposing) {
       event.preventDefault()
@@ -155,6 +191,8 @@
     }
   }
 </script>
+
+<svelte:window onkeydown={onKey} onclick={outside} />
 
 <header class="toolbar">
   <a class="btn ghost back" href={`#/c/${collection.name}`}><Icon name="back" /> {collection.label}</a>
@@ -202,13 +240,16 @@
       {#if isNew && collection.slug?.editable}
         <label class="slug">
           <span class="faint">주소</span>
-          <code>{entryPage(collection, '')}</code>
-          <input class="input" value={slug} oninput={(event) => checkSlug(event.currentTarget.value)} spellcheck="false" />
+          <span class="slug-input">
+            {#if slugBefore}<code>{slugBefore}</code>{/if}
+            <input class="input" value={slug} onchange={(event) => checkSlug(event.currentTarget.value.trim())} spellcheck="false" aria-label="페이지 주소" />
+            {#if slugAfter}<code>{slugAfter}</code>{/if}
+          </span>
           {#if slugError}<span class="error-text">{slugError}</span>{:else if collection.slug.hint}<span class="hint">{collection.slug.hint}</span>{/if}
         </label>
       {/if}
 
-      <textarea class="title" rows="1" placeholder="제목" value={meta.title} onkeydown={focusBody}
+      <textarea class="title" rows="1" placeholder="제목" value={meta.title} onkeydown={focusBody} use:autosize aria-label="제목"
         oninput={(event) => set('title', event.currentTarget.value.replace(/\n/g, ' '))}></textarea>
 
       <dl class="props">
@@ -291,11 +332,14 @@
   .cover-actions { position: absolute; right: .75rem; bottom: .75rem; opacity: 0; transition: opacity 160ms var(--ease); }
   .cover-image:hover .cover-actions, .cover-image:focus-within .cover-actions { opacity: 1; }
   .cover-actions :global(.preview), .cover-actions :global(.hint) { display: none; }
+  @media (hover: none) { .cover-actions { opacity: 1; } }
   .add-cover summary, .media summary { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: 13px; cursor: pointer; list-style: none; padding: .3rem .5rem; margin-left: -.5rem; border-radius: var(--radius-sm); }
   .add-cover summary::-webkit-details-marker, .media summary::-webkit-details-marker { display: none; }
   .add-cover summary:hover, .media summary:hover { background: var(--hover); color: var(--ink); }
   .add-cover[open] summary { margin-bottom: .6rem; }
-  .slug { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: .4rem; margin-bottom: 1rem; font-size: 13px; }
+  .slug { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .4rem .6rem; margin-bottom: 1rem; font-size: 13px; }
+  .slug-input { display: flex; align-items: center; gap: .3rem; min-width: 0; }
+  .slug-input .input { flex: 1; min-width: 0; }
   .slug code { color: var(--muted); }
   .slug .error-text, .slug .hint { grid-column: 1 / -1; }
   .title {

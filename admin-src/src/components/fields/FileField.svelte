@@ -2,7 +2,7 @@
   // Short mp4 clip stored next to an entry.
   import Icon from '../Icon.svelte'
   import { app, previewURL, toast } from '../../lib/app.svelte.js'
-  import { imagePath, uploadEntryVideo } from '../../lib/uploads.js'
+  import { imagePath, releaseUpload, uploadEntryVideo } from '../../lib/uploads.js'
 
   let { field, value, onchange, context = {} } = $props()
   let input
@@ -10,7 +10,9 @@
   async function upload(file) {
     if (!file) return
     try {
-      onchange(await uploadEntryVideo(app.repo, context.folder, file))
+      const previous = value
+      await onchange(await uploadEntryVideo(app.repo, context.folder, file))
+      releaseUpload(app.repo, previous, context)
     } catch (error) {
       toast(error.message, { error: true })
     }
@@ -22,7 +24,7 @@
     <video src={(void app.repo.rev, previewURL(imagePath(value, context.folder)))} controls preload="metadata" playsinline></video>
     <div class="row">
       <button type="button" class="btn small" onclick={() => input.click()}><Icon name="upload" size={14} /> 바꾸기</button>
-      <button type="button" class="btn ghost small" onclick={() => onchange('')}><Icon name="trash" size={14} /> 빼기</button>
+      <button type="button" class="btn ghost small" onclick={async () => { const previous = value; await onchange(''); releaseUpload(app.repo, previous, context) }}><Icon name="trash" size={14} /> 빼기</button>
     </div>
   {:else}
     <button type="button" class="btn" onclick={() => input.click()} disabled={!context.folder}><Icon name="video" size={14} /> 영상 고르기</button>

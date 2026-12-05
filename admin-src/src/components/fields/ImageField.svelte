@@ -1,7 +1,7 @@
 <script>
   import Icon from '../Icon.svelte'
   import { app, previewURL, toast } from '../../lib/app.svelte.js'
-  import { imagePath, uploadEntryImage, uploadSettingImage } from '../../lib/uploads.js'
+  import { imagePath, releaseUpload, uploadEntryImage, uploadSettingImage } from '../../lib/uploads.js'
 
   let { field = {}, value, onchange, context = {}, focusPoint = null, onfocuspoint = () => {}, wide = false } = $props()
 
@@ -21,12 +21,20 @@
       const name = context.folder
         ? await uploadEntryImage(app.repo, context.folder, file, options)
         : await uploadSettingImage(app.repo, context.mediaFolder || 'content/images', file, options)
-      onchange(name)
+      const previous = value
+      await onchange(name)
+      releaseUpload(app.repo, previous, context)
     } catch (error) {
       toast(error.message, { error: true })
     } finally {
       busy = false
     }
+  }
+
+  async function takeOut() {
+    const previous = value
+    await onchange('')
+    releaseUpload(app.repo, previous, context)
   }
 
   function drop(event) {
@@ -65,7 +73,7 @@
     <div class="actions">
       <button type="button" class="btn small" onclick={() => input.click()} disabled={busy}><Icon name="upload" size={14} /> 바꾸기</button>
       {#if field.required === false}
-        <button type="button" class="btn ghost small" onclick={() => onchange('')}><Icon name="trash" size={14} /> 빼기</button>
+        <button type="button" class="btn ghost small" onclick={takeOut}><Icon name="trash" size={14} /> 빼기</button>
       {/if}
       {#if focusPoint}<span class="hint">사진을 누르면 화면이 좁을 때도 남길 위치(●)가 바뀝니다.</span>{/if}
     </div>

@@ -45,3 +45,15 @@ export function imagePath(value, folder) {
   if (text.startsWith('assets/')) return text.endsWith('.webp') ? text : text + '.webp'
   return folder ? `${folder}/${text.replace(/^\.\//, '')}` : text
 }
+
+/**
+ * A photo or clip uploaded in this session and then replaced or taken out again
+ * should not be published as a stray file. Only unpublished uploads are dropped,
+ * and in a post only when nothing else (text, gallery, cover) still uses them.
+ */
+export function releaseUpload(repo, previous, context = {}) {
+  const path = imagePath(previous, context.folder)
+  if (!path || repo.files.has(path) || !repo.drafts.get(path)?.blob) return
+  if (context.folder && !context.isUnused?.(previous)) return
+  repo.discard(path)
+}

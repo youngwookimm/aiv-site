@@ -104,7 +104,7 @@ a.btn { text-decoration: none; }
   color: var(--text); font-size: 13px; transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
 }
 .chip:hover { background: var(--hover); }
-.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: #b8c7e0; color: var(--accent); font-weight: 600; }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--accent-soft); border-color: #b8c7e0; color: var(--accent); font-weight: 600; }
 
 /* ------------------------------------------------------------ surfaces */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }

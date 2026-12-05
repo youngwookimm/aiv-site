@@ -106,10 +106,10 @@
   .search input { flex: 1; min-width: 0; border: 0; outline: none; background: none; color: var(--ink); }
   .bar .btn { margin-left: auto; }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
-  .card { position: relative; display: grid; height: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: inherit; overflow: hidden; transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+  .card { position: relative; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); height: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: inherit; overflow: hidden; transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
   .card:hover { border-color: var(--line-strong); box-shadow: 0 4px 14px rgb(14 26 47 / 8%); }
-  .thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; background: var(--sunken); color: var(--faint); }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .thumb { display: grid; place-items: center; aspect-ratio: 16 / 10; min-height: 0; overflow: hidden; background: var(--sunken); color: var(--faint); }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .text { display: grid; gap: .25rem; padding: .75rem .85rem .9rem; align-content: start; }
   .text strong { color: var(--ink); font-size: 14.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .text span { font-size: 12.5px; }

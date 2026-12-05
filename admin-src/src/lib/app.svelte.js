@@ -34,7 +34,7 @@ let toastId = 0
 export function toast(message, options = {}) {
   const id = ++toastId
   app.toasts = [...app.toasts, { id, message, error: Boolean(options.error), action: options.action }]
-  setTimeout(() => dismiss(id), options.duration || (options.error ? 7000 : 3500))
+  setTimeout(() => dismiss(id), options.duration || (options.error ? 7000 : options.action ? 6000 : 3500)) // time to reach "되돌리기"
   return id
 }
 
@@ -47,4 +47,11 @@ export function previewURL(path) {
   if (!path) return ''
   if (path.startsWith('content/')) return app.repo.url(path)
   return siteRoot + path
+}
+
+// Editors with a delayed save register it here, so publishing never misses the last keystrokes.
+export const pendingSaves = new Set()
+
+export async function flushSaves() {
+  await Promise.all([...pendingSaves].map((save) => save.flush()))
 }

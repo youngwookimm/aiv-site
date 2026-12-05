@@ -15,6 +15,8 @@ function openDB() {
   })
 }
 
+export const storage = $state({ ok: true }) // false when this browser refuses IndexedDB (some private windows)
+
 async function idb(mode, fn) {
   try {
     const db = await openDB()
@@ -25,7 +27,8 @@ async function idb(mode, fn) {
       tx.onerror = () => reject(tx.error)
     })
   } catch {
-    return undefined // private windows may block storage; editing still works
+    storage.ok = false // private windows may block storage; editing still works but closing the tab loses drafts
+    return undefined
   }
 }
 
@@ -65,9 +68,13 @@ export class Repo {
     this.rev++
   }
 
+  // one IndexedDB write per pause in typing, not per key
   persist() {
-    const plain = Object.fromEntries(this.drafts)
-    idb('readwrite', (store) => store.put(plain, this.key))
+    clearTimeout(this.persistTimer)
+    this.persistTimer = setTimeout(() => {
+      const plain = Object.fromEntries(this.drafts)
+      idb('readwrite', (store) => store.put(plain, this.key))
+    }, 300)
   }
 
   // ------------------------------------------------------------ reading
@@ -163,6 +170,22 @@ export class Repo {
     if (this.urls.has(path)) URL.revokeObjectURL(this.urls.get(path))
     this.urls.delete(path)
     this.drafts.delete(path)
+    this.rev++
+    this.persist()
+  }
+
+  /** Move the unpublished files of a new post to another folder (its address changed before publishing). */
+  moveFolder(from, to) {
+    for (const [path, draft] of [...this.drafts]) {
+      if (!path.startsWith(from + '/') || this.files.has(path)) continue
+      const target = to + path.slice(from.length)
+      this.drafts.delete(path)
+      this.drafts.set(target, draft)
+      if (this.urls.has(path)) {
+        this.urls.set(target, this.urls.get(path))
+        this.urls.delete(path)
+      }
+    }
     this.rev++
     this.persist()
   }

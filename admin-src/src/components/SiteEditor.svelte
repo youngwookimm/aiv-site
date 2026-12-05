@@ -2,7 +2,7 @@
   // The real site in a frame. Text marked with data-edit is edited in place,
   // photos and lists open a side panel. Same idea as TinaCMS click-to-edit and
   // CloudCannon editable regions, on top of the pages build.py already makes.
-  import { onDestroy, tick } from 'svelte'
+  import { onDestroy, tick, untrack } from 'svelte'
   import Icon from './Icon.svelte'
   import PublishButton from './PublishButton.svelte'
   import SettingView from './SettingView.svelte'
@@ -76,6 +76,13 @@
     void app.repo.rev
     const doc = frameDoc()
     if (doc) applyDrafts(doc)
+    // an open photo panel follows undo and discards too
+    const open = untrack(() => panel)
+    if (open?.kind === 'image') {
+      app.repo.getField(open.target).then((value) => {
+        if (panel?.target === open.target && panel.value !== value) panel = { ...panel, value: value ?? '' }
+      }).catch(() => {})
+    }
   })
 
   $effect(() => {
@@ -116,7 +123,8 @@
     html.aiv-editing [data-edit] { cursor: pointer; }
     html.aiv-editing [data-edit] a, html.aiv-editing [data-edit] button { cursor: pointer; }
     html.aiv-outlines [data-edit] { outline: 1px dashed rgb(91 143 214 / 70%); outline-offset: 2px; }
-    [data-edit][contenteditable] { cursor: text !important; outline: 2px solid #0c2958 !important; outline-offset: 4px; border-radius: 2px; background: rgb(230 236 246 / 55%); color: inherit; caret-color: #0c2958; }
+    [data-edit][contenteditable] { cursor: text !important; outline: 2px solid #5b8fd6 !important; outline-offset: 4px; border-radius: 2px; caret-color: auto; }
+    @media (hover: none) { html.aiv-editing [data-edit] { outline: 1px dashed rgb(91 143 214 / 70%); outline-offset: 2px; } }
     .aiv-box { position: fixed; z-index: 2147483646; pointer-events: none; border: 2px solid #5b8fd6; border-radius: 4px; transition: top 80ms, left 80ms, width 80ms, height 80ms; }
     .aiv-label { position: fixed; z-index: 2147483647; pointer-events: none; padding: 3px 8px; border-radius: 4px; background: #0c2958; color: #fff; font: 600 12px/1.4 Pretendard, system-ui, sans-serif; white-space: nowrap; }
     .aiv-box[hidden], .aiv-label[hidden] { display: none; }
@@ -213,7 +221,11 @@
   function onClick(doc, event) {
     if (!editing) return
     const target = event.target
-    if (target.closest('[contenteditable]')) return
+    if (target.closest('[contenteditable]')) {
+      // a heading inside a link or an FAQ question: typing there must not follow the link or fold the answer
+      if (target.closest('a[href], summary')) event.preventDefault()
+      return
+    }
     const element = target.closest('[data-edit]')
     const control = target.closest('a[href], button, summary, input, select, label')
     if (!element) {
@@ -289,7 +301,7 @@
       }
       if (!value && !multiline) {
         writeText(element, original)
-        toast('제목은 비워 둘 수 없습니다.', { error: true })
+        toast('이 글자는 비워 둘 수 없습니다. 원래대로 두었습니다.', { error: true })
         return
       }
       saveField(element.dataset.edit, value)
@@ -315,11 +327,12 @@
   async function saveField(target, value) {
     const { path } = resolveTarget(target)
     try {
+      const before = await app.repo.getField(target)
       await app.repo.setField(target, value)
       touched.add(path)
       const doc = frameDoc()
       if (doc) for (const other of doc.querySelectorAll('[data-edit]')) if (other.dataset.edit === target && !other.isContentEditable) writeText(other, value)
-      toast(`고쳤습니다. ${app.backend.publishLabel}하면 사이트에 반영됩니다.`, { action: { label: '되돌리기', run: () => app.repo.discard(path) } })
+      toast(`고쳤습니다. ${app.backend.publishLabel}하면 사이트에 반영됩니다.`, { action: { label: '되돌리기', run: () => app.repo.setField(target, before) } })
     } catch (error) {
       toast(`저장하지 못했습니다: ${error.message}`, { error: true })
     }
@@ -351,9 +364,12 @@
     if (!value) return
     const { path, type, file } = resolveTarget(target)
     const repoPath = imagePath(value, type === 'entry' ? `content/${file}` : '')
-    if (!app.repo.drafts.has(repoPath) && !app.repo.drafts.has(path)) return
     const image = element.matches('img') ? element : element.querySelector('img')
     if (!image) return
+    // untouched photos keep the site's own responsive versions; a photo swapped here and then undone goes back too
+    if (!app.repo.drafts.has(repoPath) && !app.repo.drafts.has(path) && !image.dataset.aivImage) return
+    if (image.dataset.aivImage === repoPath) return
+    image.dataset.aivImage = repoPath
     image.closest('picture')?.querySelectorAll('source').forEach((source) => source.remove())
     image.removeAttribute('srcset')
     image.src = previewURL(repoPath)
@@ -476,9 +492,6 @@
   </label>
 
   <span class="spacer"></span>
-  {#if app.pendingBuild}
-    <span class="building"><span class="spinner"></span> 사이트에 반영하는 중</span>
-  {/if}
   <button class="icon-btn" title="새로 고침" aria-label="새로 고침" onclick={reload}><Icon name="refresh" /></button>
   <PublishButton />
 </header>
@@ -543,7 +556,6 @@
   .segmented button[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(14 26 47 / 10%); }
   .devices button { padding: 0 .5rem; }
   .outline-toggle { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .building { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
   .spinner { width: 14px; height: 14px; border: 2px solid var(--line-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin 800ms linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   .hint-bar { display: flex; align-items: center; gap: .6rem; padding: .55rem 1rem; background: var(--accent-soft); color: var(--accent); border-bottom: 1px solid var(--line); flex-shrink: 0; }
@@ -573,7 +585,7 @@
   @media (max-width: 52rem) {
     .toolbar { padding-left: 3rem; gap: .4rem; }
     .page-pick .select { min-width: 0; max-width: 8.5rem; }
-    .devices, .outline-toggle, .building { display: none; }
+    .devices, .outline-toggle { display: none; }
     .segmented button { padding: 0 .5rem; }
     .hint-bar p { font-size: 12.5px; }
     .mobile .frame-wrap { padding: 0; }

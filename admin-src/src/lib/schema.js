@@ -55,3 +55,31 @@ export function describePath(schema, path) {
   const name = path.replace(/^content\//, '')
   return { group: '파일', name, file: '' }
 }
+
+/**
+ * Problems that would break the site or the build, checked before publishing:
+ * an empty title or date, a value that does not match the field's pattern, a list below its minimum.
+ * Returns [{ label, message }].
+ */
+export function validate(fields, value, prefix = '') {
+  const problems = []
+  for (const field of fields || []) {
+    const current = value?.[field.name]
+    const label = prefix + field.label
+    const empty = current == null || current === '' || (Array.isArray(current) && !current.length)
+    if (field.required !== false && empty && (field.name === 'title' || field.widget === 'datetime')) {
+      problems.push({ label, message: '비어 있습니다.' })
+    }
+    if (field.pattern && typeof current === 'string' && current) {
+      const [source, message] = Array.isArray(field.pattern) ? field.pattern : [field.pattern, '형식이 올바르지 않습니다.']
+      if (!new RegExp(source).test(current)) problems.push({ label, message })
+    }
+    if (field.widget === 'list') {
+      const list = Array.isArray(current) ? current : []
+      if (field.min != null && list.length < field.min) problems.push({ label, message: `최소 ${field.min}개가 필요합니다.` })
+      if (field.fields) list.forEach((item, index) => problems.push(...validate(field.fields, item, `${label} ${index + 1}번 · `)))
+    }
+    if (field.widget === 'object' && field.fields) problems.push(...validate(field.fields, current || {}, `${label} · `))
+  }
+  return problems
+}
