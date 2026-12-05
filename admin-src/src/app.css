@@ -129,7 +129,7 @@ a.btn { text-decoration: none; }
 .dialog { width: min(32rem, 100%); max-height: calc(100vh - 2rem); overflow: auto; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-pop); }
 .dialog-head { padding: 1.25rem 1.25rem .5rem; }
 .dialog-head h2 { font-size: 17px; }
-.dialog-body { padding: .5rem 1.25rem 1rem; display: grid; gap: .9rem; }
+.dialog-body { padding: .5rem 1.25rem 1rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; } /* long titles shorten with … instead of widening the dialog */
 .dialog-foot { display: flex; justify-content: flex-end; gap: .5rem; padding: .9rem 1.25rem; border-top: 1px solid var(--line); }
 @keyframes fade { from { opacity: 0; } }
 

@@ -826,7 +826,19 @@ const dropFiles = $prose((ctx) => new Plugin({
     document.body.append(marker)
     const overRow = (event) => event.target instanceof Element && event.target.closest('.aiv-row')
     const wanted = (event) => hasImageFiles(event.dataTransfer) && !overRow(event) && ctx.get(photoRowConfig.key).upload
+    // A block dragged by its handle (the editor's ⠿ on the left) and let go over a photo
+    // row lands in the gap above or below the row; the editor alone would drop nothing
+    // there, since a row has no place inside it for text.
+    const movingBlock = (event) => view.dragging?.slice && overRow(event) && !event.dataTransfer?.types?.includes('Files')
     const over = (event) => {
+      if (movingBlock(event)) {
+        event.preventDefault()
+        event.stopPropagation()
+        const gap = blockGap(view, event.clientY)
+        marker.hidden = !gap
+        if (gap) Object.assign(marker.style, gap.marker)
+        return
+      }
       if (!wanted(event)) {
         marker.hidden = true
         return
@@ -842,6 +854,21 @@ const dropFiles = $prose((ctx) => new Plugin({
     }
     const drop = async (event) => {
       marker.hidden = true
+      if (movingBlock(event)) {
+        event.preventDefault()
+        event.stopPropagation()
+        const dragging = view.dragging
+        view.dragging = null
+        const gap = blockGap(view, event.clientY)
+        if (!gap) return
+        const tr = view.state.tr
+        if (dragging.node) dragging.node.replace(tr)
+        else tr.deleteSelection()
+        const at = tr.mapping.map(gap.pos)
+        tr.replaceRange(at, at, dragging.slice)
+        view.dispatch(tr.scrollIntoView())
+        return
+      }
       if (!wanted(event)) return
       const files = imageFiles(event.dataTransfer)
       if (!files.length) return

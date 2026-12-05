@@ -1393,13 +1393,19 @@ def build(output):
             if old.st_size == new.st_size and old.st_mtime_ns == new.st_mtime_ns:
                 continue
         target.parent.mkdir(exist_ok=True, parents=True)
-        shutil.copy2(source, target)
+        temporary = target.with_name(target.name + ".part")
+        shutil.copy2(source, temporary)
+        os.replace(temporary, target)
     # pages last, so a visitor never gets a page whose images are not there yet
     for name, document in sorted(texts.items(), key=lambda item: item[0].endswith(".html")):
         target = output / name
         if not target.exists() or target.read_text(encoding="utf-8") != document:
             target.parent.mkdir(exist_ok=True, parents=True)
-            target.write_text(document, encoding="utf-8")
+            # written beside and swapped in, so the preview server never hands out a half-written
+            # (or, after a failed write, empty) file such as admin/config.yml
+            temporary = target.with_name(target.name + ".part")
+            temporary.write_text(document, encoding="utf-8")
+            os.replace(temporary, target)
     keep = set(files) | set(texts)
     for path in sorted(existing, key=lambda path: len(path.parts), reverse=True):
         if path.is_file() and path.relative_to(output).as_posix() not in keep:
