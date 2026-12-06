@@ -233,7 +233,7 @@ def footer():
     <div class="footer-bottom">
       <img class="signature" src="{ver("assets/sejong_signature_kr_en.svg")}" alt="세종대학교" width="204" height="40">
       <address>{ADDRESS}</address>
-      <p>© {date.today().year} Sejong University AIV</p>
+      <p>© {date.today().year} Sejong University AIV<span class="footer-sep" aria-hidden="true">·</span><a class="admin-link" href="admin/" rel="nofollow">관리자</a></p>
     </div>
   </div>
 </footer>"""
@@ -1336,6 +1336,8 @@ def validate_links(published, pages, events):
             if parts.scheme or parts.netloc:
                 continue
             target = posixpath.normpath(unquote(parts.path)) if parts.path else filename
+            if parts.path.endswith("/"):  # a folder address ("admin/") is served by its index.html
+                target = posixpath.join(target, "index.html")
             if target.startswith("..") or target not in published:
                 raise ValueError(f"{filename}: missing target {url}")
             if parts.fragment and target in parsed and unquote(parts.fragment) not in parsed[target].ids:
