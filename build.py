@@ -880,7 +880,7 @@ class SiteBuilder:
         <section class="section section-wash">
           <div class="wrap">
             <div class="section-head"><h2>대표 프로젝트</h2><a class="text-arrow" href="projects.html">프로젝트 전체 {icon("arrow")}</a></div>
-            <ul class="project-list">{"".join(f"<li>{card}</li>" for card in features)}</ul>
+            <ul class="project-list project-pair">{"".join(f"<li>{card}</li>" for card in features)}</ul>
           </div>
         </section>""" if features else ""
         press_section = f"""
@@ -902,7 +902,7 @@ class SiteBuilder:
         </section>"""
         page("index", "홈", hero + intro + featured + achievements + recent + press_section + join, home=True)
 
-    def featured_projects(self, limit=3):
+    def featured_projects(self, limit=2):
         """Cards of the featured projects for the home page (the first project when none is marked)."""
         projects = self.data["projects"]
         chosen = [item for item in projects if item["featured"]][:limit] or projects[:1]

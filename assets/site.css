@@ -20,7 +20,7 @@
   --text-heading: clamp(1.5rem, 2.4vw, 2.125rem);
   --radius: 6px;
   --radius-sm: 4px;
-  --header-h: 84px;
+  --header-h: 60px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --max: 80rem;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -90,7 +90,7 @@ time { font-variant-numeric: tabular-nums; }
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-.brand { display: inline-flex; align-items: center; justify-self: start; width: 7.25rem; }
+.brand { display: inline-flex; align-items: center; justify-self: start; width: 4rem; }
 .brand img { width: 100%; filter: brightness(0) invert(1); transition: filter 240ms var(--ease); }
 .is-solid .brand img, .is-open .brand img { filter: none; }
 .gnb-list { display: flex; height: 100%; list-style: none; }
@@ -102,7 +102,7 @@ time { font-variant-numeric: tabular-nums; }
   height: 100%;
   padding-inline: clamp(1rem, 2.1vw, 1.9rem);
   color: inherit;
-  font-size: 1.1875rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -.02em;
   text-decoration: none;
@@ -114,7 +114,8 @@ time { font-variant-numeric: tabular-nums; }
   position: absolute;
   left: clamp(1rem, 2.1vw, 1.9rem);
   right: clamp(1rem, 2.1vw, 1.9rem);
-  bottom: 24px;
+  /* just under the text, whatever the bar height */
+  top: calc(50% + .85em);
   height: 2px;
   background: currentColor;
   transform: scaleX(0);
@@ -682,6 +683,18 @@ dialog.sheet form { margin-top: 1.75rem; }
 /* ------------------------------------------------------------- projects */
 .project-list { display: grid; gap: clamp(2rem, 4vw, 3rem); list-style: none; }
 .feature-meta { margin-bottom: .6rem; color: var(--muted); font-size: var(--text-sm); }
+/* home: the featured projects side by side, photo on top */
+.project-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); }
+.project-pair > li { display: flex; }
+.project-pair .feature { width: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.project-pair .feature-media { min-height: 0; aspect-ratio: 16 / 10; }
+.project-pair .feature-copy { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.5rem, 2.6vw, 2.25rem); }
+/* title first so both cards line up; the long contest names go under it, at most two lines */
+.project-pair .feature-copy h3 { order: -1; margin-bottom: .5rem; }
+.project-pair .feature-meta { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-bottom: .9rem; }
+.project-pair .feature-copy p:not(.feature-meta) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.project-pair .text-arrow { margin-top: auto; padding-top: 1.25rem; }
+@media (max-width: 40rem) { .project-pair { grid-template-columns: minmax(0, 1fr); } }
 .project-facts { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .6rem 1.25rem; margin: 0 0 2rem; padding-block: 1.25rem; border-block: 1px solid var(--line); }
 .detail-lead + .project-facts { border-top: 0; padding-top: 0; }
 .project-facts dt { color: var(--muted); font-size: var(--text-sm); font-weight: 600; padding-top: .12rem; }
@@ -700,11 +713,11 @@ dialog.sheet form { margin-top: 1.75rem; }
   .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 56rem) {
-  :root { --header-h: 68px; }
+  :root { --header-h: 60px; }
   .gnb { display: none; }
   .menu-toggle { display: inline-grid; }
   .header-inner { grid-template-columns: 1fr auto; }
-  .brand { width: 6rem; }
+  .brand { width: 4rem; }
   .intro-top, .achievements, .split, .recruit-layout, .contact, .schedule, .feature { grid-template-columns: minmax(0, 1fr); }
   .feature-media { min-height: 0; aspect-ratio: 16 / 10; }
   .achievements-media img { aspect-ratio: 16 / 10; }
@@ -788,7 +801,7 @@ dialog.sheet form { margin-top: 1.75rem; }
 @media (max-width: 40rem) {
   :root { --text-body: 1rem; --text-sm: .875rem; --text-heading: 1.375rem; --header-h: 60px; }
   body { line-height: 1.65; }
-  .brand { width: 5.25rem; }
+  .brand { width: 4rem; }
   .btn { min-height: 48px; padding: 0 1.25rem; }
   .section, .band-dark { padding-block: 3rem; }
   .home-intro { padding-block: 3rem 2.5rem; }
